@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIXI VIP AGENDA</title>
+<style>
+  :root {
+    --bg-color: #f3f6f8;
+    --card-bg: #ffffff;
+    --card-border: #e2e8f0;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --accent-gold: #d97706;
+    --accent-red: #dc2626;
+    --accent-green: #10b981;
+    --code-bg: #f8fafc;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background-color: var(--bg-color); color: var(--text-main); padding: 24px 16px; line-height: 1.6; }
+  .container { max-width: 800px; margin: 0 auto; padding-bottom: 80px; }
+
+  header { text-align: center; margin-bottom: 25px; padding-bottom: 10px; }
+  .header-banner { width: 100%; height: 180px; object-fit: cover; border-radius: 14px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); display: block; }
+  header h1 { font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 6px; display:flex; align-items:center; justify-content:center; gap:10px; letter-spacing: -0.5px;}
+  header h1 span { color: var(--accent); }
+  header p { color: var(--text-muted); font-size: 0.95rem; font-weight: 500; }
+
+  .controls-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; background: var(--card-bg); padding: 14px 18px; border-radius: 12px; border: 2px solid var(--accent-gold); box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+  .user-info-pill { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.92rem; color: var(--text-main); flex-wrap: wrap; }
+  .role-tag { font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; font-weight: 800; text-transform: uppercase; }
+  .role-master { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+  .role-member { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+  .btn-toggle-form { background: var(--accent); color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3); transition: 0.2s;}
+  .btn-toggle-form:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn-manage-users { background: #fffbeb; color: var(--accent-gold); border: 1px solid #fde68a; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: none;}
+  .btn-manage-users:hover { background: #fef3c7; }
+  .btn-logout { background: #fef2f2; color: var(--accent-red); border: 1px solid #fecaca; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.2s;}
+  .btn-logout:hover { background: #fee2e2; }
+
+  .add-form-container { background: var(--card-bg); border: 2px solid var(--accent); border-radius: 14px; padding: 24px; margin-bottom: 30px; display: none; box-shadow: 0 10px 25px rgba(59, 130, 246, 0.1); }
+  .add-form-container.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 0.85rem; color: var(--text-main); margin-bottom: 6px; font-weight:700; }
+  .form-control { background: #ffffff; border: 1px solid #cbd5e1; color: var(--text-main); padding: 12px 14px; border-radius: 8px; font-size: 0.95rem; outline:none; width: 100%; box-sizing: border-box; transition: all 0.2s; }
+  .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15); }
+  select.form-control { cursor: pointer; }
+  textarea.form-control { resize: vertical; min-height: 90px; }
+
+  .form-actions { display: flex; gap: 12px; margin-top: 24px; }
+  .btn-save { background: #10b981; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2); font-size: 1rem; transition: 0.2s; }
+  .btn-save:hover { background: #059669; }
+  .btn-save:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
+  .btn-cancel { background: #f1f5f9; color: #475569; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;}
+  .btn-cancel:hover { background: #e2e8f0; }
+  .btn-login-top { background: var(--accent); color: #ffffff; border: none; padding: 11px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.9rem; transition: 0.2s; box-shadow: 0 2px 6px rgba(59, 130, 246, 0.25); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .btn-login-top:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+  .search-bar { display: flex; gap: 10px; background: var(--card-bg); padding: 14px 16px; border-radius: 12px; border: 1px solid var(--card-border); margin-bottom: 24px; align-items:center; box-shadow: 0 2px 8px rgba(0,0,0,0.02); flex-wrap: wrap;}
+  .search-bar input[type="month"] { flex: 1; min-width:130px; margin:0; cursor: pointer; padding: 10px 12px; }
+  .search-bar input[type="text"] { flex: 2; min-width:160px; margin:0; padding: 10px 12px; }
+  .search-bar select { flex: 1; min-width: 155px; margin: 0; padding: 10px 12px; font-weight: 600; font-size: 0.88rem; }
+
+  .filter-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 12px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+
+  .date-group { margin-bottom: 15px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.02);}
+  .date-group-header { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 14px 16px; border-left: 4px solid var(--accent); cursor: pointer; user-select: none; transition: background 0.2s; }
+  .date-group-header:hover { background: #f1f5f9; }
+  .date-group-header h3 { font-size: 1.05rem; color: #334155; display:flex; align-items:center; gap:8px; margin: 0; flex:1; flex-wrap: wrap;}
+  .date-group.today .date-group-header { background: #ecfdf5; border-left-color: #10b981; }
+  .date-group.today .date-group-header h3 { color: #047857; }
+  .header-actions { display: flex; gap: 10px; align-items: center; }
+  .expand-icon { font-size: 1.2rem; color: #94a3b8; transition: transform 0.3s; padding-left:10px;}
+  .date-group.expanded .expand-icon { transform: rotate(180deg); color: var(--accent);}
+  .date-group-body { display: none; padding: 15px; background: #ffffff; border-top: 1px solid var(--card-border); }
+  .date-group.expanded .date-group-body { display: block; animation: slideDown 0.3s ease; }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+  .event-card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 12px; position: relative; padding: 16px 20px; display:flex; flex-direction:column; gap:10px; box-shadow: 0 1px 4px rgba(0,0,0,0.02);}
+  .event-card:last-child { margin-bottom: 0; }
+  .event-card.recently-added { border-left: 4px solid #10b981; }
+  .status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid transparent; flex-shrink: 0; }
+  .status-onschedule { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .status-done { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .status-cancel { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .status-reschedule { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+
+  .event-header-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .event-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 8px; color: var(--text-main); display:flex; align-items:center; gap:8px; flex-wrap: wrap;}
+  .event-datetime { font-size: 0.82rem; color: #64748b; display:flex; gap:6px; align-items:center; flex-wrap:wrap; font-weight:600;}
+  .badge-date { background: #f1f5f9; padding:4px 8px; border-radius:6px; border:1px solid #e2e8f0; color: #475569; }
+  .badge-event-day { background: #eff6ff; padding:4px 8px; border-radius:6px; border:1px solid #bfdbfe; color: #1d4ed8; font-weight: 700; }
+  .badge-author { background: #f3e8ff; padding:4px 10px; border-radius:6px; border:1px solid #d8b4fe; color: #6b21a8; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+  .badge-created { background: #f0fdf4; padding:4px 9px; border-radius:6px; border:1px solid #bbf7d0; color: #166534; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .badge-created.old-input { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+  .badge-new-pill { background: #10b981; color: #ffffff; font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.4px; text-transform: uppercase; }
+
+  .event-notes { background: var(--code-bg); padding: 15px; border-radius: 8px; font-size: 0.95rem; color: #475569; white-space: pre-wrap; margin-top:5px; border-left: 3px solid #cbd5e1; line-height: 1.5; }
+  .action-buttons { display: flex; gap: 8px; margin-top: 10px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+  .protected-info { font-size: 0.78rem; color: #94a3b8; font-style: italic; font-weight: 600; margin-right: auto; }
+
+  .btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; padding: 8px 16px; font-size: 0.85rem; font-weight: 700; border-radius: 8px; cursor: pointer; text-decoration: none; transition: 0.2s;}
+  .btn-sm:hover { opacity: 0.9; transform: translateY(-1px); }
+  .link-btn { background: var(--accent); color: white; box-shadow: 0 2px 6px rgba(59, 130, 246, 0.25); }
+  .copy-date-btn { background: #6366f1; color: white; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; border: none; cursor: pointer; box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);}
+  .copy-date-btn:hover { background: #4f46e5; }
+  .edit-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+  .delete-btn { background: #fef2f2; color: var(--accent-red); border: 1px solid #fca5a5; }
+
+  /* MODAL POPUP */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9000; }
+  .modal-overlay.open { display: flex; }
+  .modal-card { background: #ffffff; border: 1px solid var(--card-border); border-radius: 16px; max-width: 580px; width: 100%; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.18); max-height: 90vh; overflow-y: auto; }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--card-border); }
+  .modal-header h3 { font-size: 1.18rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+  .btn-close-modal { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 8px; font-weight: 800; cursor: pointer; color: #475569; }
+  .btn-close-modal:hover { background: #e2e8f0; }
+
+  .member-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 10px; background: #f8fafc; flex-wrap: wrap; }
+  .member-row.disabled { opacity: 0.6; background: #fef2f2; border-color: #fecaca; }
+  .member-meta { flex: 1; min-width: 180px; }
+  .member-name { font-weight: 800; font-size: 0.95rem; color: var(--text-main); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .member-pass { font-size: 0.8rem; color: var(--text-muted); font-family: ui-monospace, monospace; margin-top: 2px; }
+  .status-pill { font-size: 0.7rem; padding: 2px 7px; border-radius: 99px; font-weight: 800; }
+  .status-active { background: #d1fae5; color: #065f46; }
+  .status-off { background: #fee2e2; color: #991b1b; }
+
+  .member-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-xs { padding: 6px 10px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid transparent; cursor: pointer; transition: 0.15s; }
+  .btn-xs-pass { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+  .btn-xs-pass:hover { background: #dbeafe; }
+  .btn-xs-toggle { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+  .btn-xs-toggle:hover { background: #fef3c7; }
+  .btn-xs-del { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+  .btn-xs-del:hover { background: #fee2e2; }
+
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background-color: var(--accent-green); color: #fff; padding: 12px 28px; border-radius: 9999px; font-size: 0.95rem; font-weight: 700; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0; z-index: 9999; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); text-align: center; }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .loading { text-align: center; padding: 40px; color: var(--accent); font-weight: bold; font-size: 1.1rem; }
+
+  footer { text-align: center; font-size: 0.85rem; color: var(--text-muted); margin-top: 40px; padding-bottom: 20px; font-weight: 500; user-select: none; }
+  input[type="month"]::-webkit-calendar-picker-indicator { filter: invert(0); cursor: pointer; }
+  .discord-card { text-decoration:none; display:flex; align-items:center; gap:12px; background:#eff6ff; padding:10px 14px; border-radius:8px; border:1px solid #bfdbfe; margin-top:8px; transition: 0.2s; }
+  .discord-card:hover { background: #dbeafe; transform: translateY(-1px); }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast">✅ Aksi Berhasil!</div>
+
+<div class="container">
+  <header>
+    <img src="" alt="PIXI Banner" class="header-banner" onerror="this.style.display='none'">
+    <h1><span>📋</span> PIXI VIP AGENDA</h1>
+    <p>Tracker Undangan Event Eksternal & Collab.</p>
+  </header>
+
+  <!-- BAR KONTROL PENGURUS / MASTER ADMIN -->
+  <div class="controls-bar" id="adminControls" style="display:none;">
+    <div class="user-info-pill">
+      <span>👤 Login: <span id="activeAccountLabel">-</span></span>
+      <span id="activeRoleBadge" class="role-tag role-member">Anggota</span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn-toggle-form" onclick="openAddForm()">+ Catat Undangan</button>
+      <button class="btn-manage-users" id="btnManageUsers" onclick="openUserModal()">👑 Kelola Akun Anggota</button>
+      <button class="btn-logout" onclick="logoutAccount()">🚪 Keluar</button>
+    </div>
+  </div>
+
+  <!-- FORM INPUT / EDIT AGENDA -->
+  <div class="add-form-container" id="addForm">
+    <h3 id="formTitle" style="margin-bottom:6px; color:var(--accent); font-size:1.3rem;">Catat Undangan Baru</h3>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:18px;">
+      ✍️ Undangan ini akan tercatat atas nama: <b id="formAuthorPreview" style="color:var(--accent);">-</b> (Tanggal & jam input tercatat otomatis ke Spreadsheet)
+    </p>
+    <input type="hidden" id="editId">
+    <div class="form-group">
+      <label>Nama Tuan Rumah / Crew</label>
+      <input type="text" id="inputHost" class="form-control" placeholder="Cth: Lantas Atas Crew">
+    </div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <div class="form-group" style="flex:1; min-width:140px;">
+        <label>Tanggal Acara</label>
+        <input type="date" id="inputDate" class="form-control">
+      </div>
+      <div class="form-group" style="flex:1; min-width:140px;">
+        <label>Jam Acara (WIB)</label>
+        <input type="time" id="inputTime" class="form-control">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Status Kehadiran</label>
+      <select id="inputStatus" class="form-control">
+        <option value="onschedule">🔵 ON SCHEDULE</option>
+        <option value="done">🟢 DONE</option>
+        <option value="cancel">🔴 CANCEL</option>
+        <option value="reschedule">🟡 RESCHEDULE</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>🗺️ Link Map / Tempat Acara (Ikut Ter-copy)</label>
+      <input type="url" id="inputMapLink" class="form-control" placeholder="https://www.roblox.com/share?code=...">
+    </div>
+    <div class="form-group">
+      <label>💬 Link Profil Discord Pengundang (Tampil Profil & Tidak Ikut Ter-copy)</label>
+      <input type="url" id="inputDcLink" class="form-control" placeholder="https://discordapp.com/users/755089865045049514">
+    </div>
+    <div class="form-group">
+      <label>Catatan / Dresscode (Opsional)</label>
+      <textarea id="inputNotes" class="form-control" placeholder="Cth: Wajib bawa 5 member, dresscode hitam..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" onclick="closeForm()">Batal</button>
+      <button type="button" class="btn-save" id="btnSaveLocally" onclick="saveEventLocally()">💾 Simpan Langsung ke Spreadsheet</button>
+    </div>
+  </div>
+
+  <!-- SEARCH, FILTER BULAN & URUTAN INPUT -->
+  <div class="search-bar">
+    <input type="month" id="monthPicker" class="form-control" onchange="renderEvents()" title="Pilih Bulan">
+    <input type="text" id="searchInput" class="form-control" placeholder="🔍 Cari Crew / Event / Penginput..." onkeyup="renderEvents()">
+    <select id="sortMode" class="form-control" onchange="renderEvents()" title="Urutkan tampilan">
+      <option value="date">📅 Urut: Tgl Acara</option>
+      <option value="newest">🆕 Urut: Input Terbaru</option>
+      <option value="oldest">⏳ Urut: Input Terlama</option>
+    </select>
+    <button class="btn-cancel" onclick="fetchData()" style="padding: 10px 14px;">🔄 Refresh</button>
+    <button class="btn-login-top" id="btnTopLogin" onclick="openLoginModal()">🔑 Login</button>
+  </div>
+
+  <div id="loading" class="loading">⏳ Memuat agenda dari server...</div>
+  <div id="eventsContainer"></div>
+
+  <footer>
+    PIXI CLUB Management System
+  </footer>
+</div>
+
+<!-- MODAL LOGIN PENGURUS / MASTER ADMIN -->
+<div class="modal-overlay" id="loginModal" onclick="closeLoginModal()">
+  <div class="modal-card" style="max-width: 400px;" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>🔐 Login PIXI VIP Agenda</h3>
+      <button class="btn-close-modal" onclick="closeLoginModal()">✕</button>
+    </div>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+      Masukkan Password / PIN Akun Pengurus atau Master Admin untuk mulai mencatat undangan.
+    </p>
+    <form onsubmit="handleLoginSubmit(event)">
+      <div class="form-group">
+        <label>Password / PIN Akses</label>
+        <input type="password" id="loginPassInput" class="form-control" placeholder="Masukkan Password Akun..." required style="text-align:center; font-size:1.1rem; letter-spacing:2px;">
+      </div>
+      <p id="loginErrorText" style="color: var(--accent-red); font-size: 0.8rem; font-weight: 700; margin-bottom: 12px; display: none;"></p>
+      <button type="submit" class="btn-save" style="width: 100%;">Masuk Sekarang</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL KELOLA AKUN ANGGOTA (KHUSUS MASTER ADMIN LAW) -->
+<div class="modal-overlay" id="userModal" onclick="closeUserModal()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>👑 Kelola Akun Anggota (Khusus Master Law)</h3>
+      <button class="btn-close-modal" onclick="closeUserModal()">✕</button>
+    </div>
+    <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+      Tambahkan akun anggota yang diizinkan menginput agenda, ubah password mereka kapan saja, atau nonaktifkan akunnya. Setiap perubahan otomatis tersimpan ke Spreadsheet.
+    </p>
+
+    <!-- Form Tambah Anggota Baru -->
+    <form onsubmit="handleAddMember(event)" style="background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid var(--card-border); margin-bottom: 18px;">
+      <div style="font-weight: 800; font-size: 0.85rem; margin-bottom: 10px; color: var(--accent);">➕ Tambah Akun Anggota Baru</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <input type="text" id="newMemberName" class="form-control" placeholder="Nama Anggota (Cth: Kak Rere)" required style="flex: 1; min-width: 160px; padding: 9px 12px;">
+        <input type="text" id="newMemberPass" class="form-control" placeholder="Password / PIN Login" required style="flex: 1; min-width: 140px; padding: 9px 12px;">
+        <button type="submit" class="btn-toggle-form" style="padding: 9px 16px;">+ Tambah</button>
+      </div>
+    </form>
+
+    <div style="font-weight: 800; font-size: 0.85rem; margin-bottom: 10px; color: var(--text-main);">📋 Daftar Akun Pengurus Terdaftar</div>
+    <div id="memberListContainer"></div>
+  </div>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzA9kN0DW1fm6P5ClhC_xe3HQrdgE9gTIplzeuOOJKzpt94A2rMz4rGVbbNLxPg-Cp1uA/exec";
+
+// Baris sistem khusus untuk menyimpan daftar akun di dalam Spreadsheet yang sama tanpa mengganggu agenda
+const SYSTEM_USERS_RECORD_ID = 999999999001;
+const SYSTEM_USERS_HOST_KEY = "__PIXI_VIP_SYSTEM_USERS__";
+const MASTER_DEFAULT = { id: "master_law", name: "Law (Master Admin)", pass: "Pixilaw", role: "master", active: true };
+
+let eventList = [];
+let userAccounts = [MASTER_DEFAULT];
+let currentUser = JSON.parse(sessionStorage.getItem("pixi_vip_active_user")) || null;
+let isSyncing = false;
+
+const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const shortMonths = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+function isMasterAdmin(user) {
+  return user && user.role === "master";
+}
+
+function isSameName(a, b) {
+  if (!a || !b) return false;
+  return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+}
+
+function generateUniqueId() {
+  return Date.now() + Math.floor(Math.random() * 100000);
+}
+
+// Parse & bungkus link beserta nama penginput & waktu input (mapLink|||dcLink|||author|||createdAt)
+function parseLinks(rawLink) {
+  if(!rawLink) return { mapLink: "", dcLink: "", author: "Admin", createdAt: null };
+  const str = String(rawLink);
+  if(str.includes("|||")) {
+    const parts = str.split("|||");
+    const tsNum = parts[3] ? Number(parts[3].trim()) : null;
+    return {
+      mapLink: (parts[0] || "").trim(),
+      dcLink: (parts[1] || "").trim(),
+      author: (parts[2] || "Admin").trim() || "Admin",
+      createdAt: (tsNum && !isNaN(tsNum) && tsNum > 1704067200000) ? tsNum : null
+    };
+  }
+  if(str.includes("discord.com/users/") || str.includes("discordapp.com/users/")) {
+    return { mapLink: "", dcLink: str.trim(), author: "Admin", createdAt: null };
+  }
+  return { mapLink: str.trim(), dcLink: "", author: "Admin", createdAt: null };
+}
+
+function packLinks(mapLink, dcLink, authorName, createdAt) {
+  const m = (mapLink || "").trim();
+  const d = (dcLink || "").trim();
+  const a = (authorName || "Admin").trim();
+  const c = (createdAt && !isNaN(Number(createdAt))) ? String(Number(createdAt)) : "";
+  return c ? `${m}|||${d}|||${a}|||${c}` : `${m}|||${d}|||${a}`;
+}
+
+function getEventAuthor(ev) {
+  if (ev && ev.author) return ev.author;
+  const parsed = parseLinks(ev ? ev.link : "");
+  return parsed.author || "Admin";
+}
+
+// Ambil timestamp waktu input (otomatis baca dari data baru, atau fallback dari ID timestamp untuk data lama)
+function getEventCreatedAt(ev) {
+  if (!ev) return null;
+  if (ev.createdAt && !isNaN(Number(ev.createdAt)) && Number(ev.createdAt) > 1704067200000) {
+    return Number(ev.createdAt);
+  }
+  const parsed = parseLinks(ev.link);
+  if (parsed.createdAt) return parsed.createdAt;
+  const idNum = Number(ev.id);
+  // Rentang timestamp valid 2024 - 2030 (fallback otomatis untuk undangan lama)
+  if (!isNaN(idNum) && idNum >= 1704067200000 && idNum <= 1924992000000) {
+    return idNum;
+  }
+  return null;
+}
+
+// Format waktu input ke WIB (GMT+7) agar seragam untuk semua staff
+function formatCreatedAtWIB(ts) {
+  if (!ts) return "";
+  const utcMs = Number(ts);
+  if (isNaN(utcMs)) return "";
+  const wibDate = new Date(utcMs + 7 * 60 * 60 * 1000);
+  const dd = wibDate.getUTCDate();
+  const mmm = shortMonths[wibDate.getUTCMonth()];
+  const yyyy = wibDate.getUTCFullYear();
+  const hh = String(wibDate.getUTCHours()).padStart(2, '0');
+  const mm = String(wibDate.getUTCMinutes()).padStart(2, '0');
+  return `${dd} ${mmm} ${yyyy}, ${hh}:${mm} WIB`;
+}
+
+// Format keterangan waktu relatif ("Baru saja", "2 jam lalu", "5 hari lalu")
+function getRelativeTimeIndo(ts) {
+  if (!ts) return "";
+  const diffMs = Date.now() - Number(ts);
+  if (diffMs < 0) return "Baru saja";
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 2) return "Baru saja";
+  if (mins < 60) return `${mins} menit lalu`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} jam lalu`;
+  const daysDiff = Math.floor(hours / 24);
+  if (daysDiff < 30) return `${daysDiff} hari lalu`;
+  const monthsDiff = Math.floor(daysDiff / 30);
+  return `${monthsDiff} bulan lalu`;
+}
+
+// Penanda apakah diinput dalam 24 jam terakhir
+function isRecentlyAdded(ts) {
+  if (!ts) return false;
+  const diffMs = Date.now() - Number(ts);
+  return diffMs >= -60000 && diffMs <= 24 * 60 * 60 * 1000;
+}
+
+function getSafeDateObj(dateStr) {
+  if(!dateStr) return null;
+  if(typeof dateStr === 'string' && dateStr.length === 10 && dateStr.includes('-')) {
+    const parts = dateStr.split('-');
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+  let d = new Date(dateStr);
+  if(isNaN(d.getTime())) return null;
+  d.setHours(d.getHours() + 12);
+  return d;
+}
+
+function formatDateIndo(dateStr) {
+  const d = getSafeDateObj(dateStr);
+  if(!d) return "TBD";
+  return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function getSafeTime(timeStr) {
+  if(!timeStr) return "-";
+  const str = String(timeStr);
+  if(str.includes("T") && str.includes("Z")) {
+    const d = new Date(str);
+    if(!isNaN(d.getTime())) {
+      let hh = String(d.getHours()).padStart(2, '0');
+      let mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+  }
+  const simpleMatch = str.match(/(\d{2}:\d{2})/);
+  if(simpleMatch) return simpleMatch[1];
+  return str.trim();
+}
+
+// Membersihkan ID Kembar, Data Duplikat, dan mengekstrak daftar akun pengurus dari Server
+function sanitizeAndDeduplicate(rawList) {
+  if (!Array.isArray(rawList)) return [];
+  const seenIds = new Set();
+  const seenSignatures = new Set();
+  const cleanList = [];
+
+  rawList.forEach((item, idx) => {
+    if (!item || !item.host) return;
+    if (Number(item.id) === SYSTEM_USERS_RECORD_ID || item.host === SYSTEM_USERS_HOST_KEY) {
+      return;
+    }
+
+    const dObj = getSafeDateObj(item.date);
+    const normDate = dObj ? `${dObj.getFullYear()}-${String(dObj.getMonth()+1).padStart(2,'0')}-${String(dObj.getDate()).padStart(2,'0')}` : String(item.date || "");
+    const normTime = getSafeTime(item.time);
+    const signature = `${String(item.host).trim().toLowerCase()}|${normDate}|${normTime}|${String(item.notes || "").trim().toLowerCase()}`;
+
+    if (seenSignatures.has(signature)) {
+      return;
+    }
+    seenSignatures.add(signature);
+
+    let itemId = Number(item.id);
+    if (!itemId || isNaN(itemId) || seenIds.has(itemId)) {
+      itemId = Date.now() + idx + Math.floor(Math.random() * 90000);
+    }
+    seenIds.add(itemId);
+
+    const parsed = parseLinks(item.link);
+    const authorName = item.author || parsed.author || "Admin";
+    const createdAt = getEventCreatedAt({ ...item, id: itemId });
+
+    cleanList.push({
+      ...item,
+      id: itemId,
+      author: authorName,
+      createdAt: createdAt,
+      link: packLinks(parsed.mapLink, parsed.dcLink, authorName, createdAt)
+    });
+  });
+
+  return cleanList;
+}
+
+function extractUsersFromServerData(rawList) {
+  if (!Array.isArray(rawList)) return;
+  const sysRow = rawList.find(item => Number(item.id) === SYSTEM_USERS_RECORD_ID || item.host === SYSTEM_USERS_HOST_KEY);
+  if (sysRow && sysRow.notes) {
+    try {
+      const parsed = JSON.parse(sysRow.notes);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        userAccounts = parsed;
+        if (!userAccounts.some(u => u.role === "master")) {
+          userAccounts.unshift(MASTER_DEFAULT);
+        }
+        localStorage.setItem("pixi_vip_users_backup", JSON.stringify(userAccounts));
+        return;
+      }
+    } catch (e) {
+      console.warn("Gagal parse akun dari server, menggunakan cadangan lokal.");
+    }
+  }
+  const cached = JSON.parse(localStorage.getItem("pixi_vip_users_backup"));
+  if (Array.isArray(cached) && cached.length > 0) {
+    userAccounts = cached;
+  } else {
+    userAccounts = [MASTER_DEFAULT];
+  }
+}
+
+function buildServerPayload() {
+  const cleanEvents = sanitizeAndDeduplicate(eventList).map(ev => {
+    const parsed = parseLinks(ev.link);
+    const authorName = ev.author || parsed.author || "Admin";
+    const createdAt = getEventCreatedAt(ev);
+    return {
+      id: Number(ev.id),
+      host: ev.host,
+      date: ev.date,
+      time: ev.time,
+      status: ev.status,
+      link: packLinks(parsed.mapLink, parsed.dcLink, authorName, createdAt),
+      notes: ev.notes || ""
+    };
+  });
+
+  const sysRecord = {
+    id: SYSTEM_USERS_RECORD_ID,
+    host: SYSTEM_USERS_HOST_KEY,
+    date: "2000-01-01",
+    time: "00:00",
+    status: "system",
+    link: "",
+    notes: JSON.stringify(userAccounts)
+  };
+
+  return [...cleanEvents, sysRecord];
+}
+
+function sortEventList() {
+  eventList.sort((a,b) => {
+    const da = getSafeDateObj(a.date)?.getTime() || 0;
+    const db = getSafeDateObj(b.date)?.getTime() || 0;
+    if (da === db) {
+      const ta = getSafeTime(a.time);
+      const tb = getSafeTime(b.time);
+      return ta.localeCompare(tb);
+    }
+    return da - db;
+  });
+}
+
+async function fetchData() {
+  document.getElementById("loading").style.display = "block";
+  const now = new Date();
+  const monthPicker = document.getElementById("monthPicker");
+  if(monthPicker && !monthPicker.value) {
+    monthPicker.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  try {
+    const response = await fetch(API_URL);
+    const data = await response.json();
+    extractUsersFromServerData(data || []);
+    eventList = sanitizeAndDeduplicate(data || []);
+    sortEventList();
+
+    if (currentUser) {
+      const latestMe = userAccounts.find(u => u.id === currentUser.id);
+      if (!latestMe || (!latestMe.active && latestMe.role !== "master")) {
+        logoutAccount(true);
+      } else {
+        currentUser = latestMe;
+        sessionStorage.setItem("pixi_vip_active_user", JSON.stringify(currentUser));
+      }
+    }
+
+    updateAuthUI();
+    renderEvents();
+    document.getElementById("loading").style.display = "none";
+  } catch(err) {
+    document.getElementById("loading").innerText = "❌ Gagal memuat data agenda. Pastikan koneksi internet stabil.";
+  }
+}
+
+async function syncToServer(customToastMsg) {
+  if(!currentUser || isSyncing) return false;
+  isSyncing = true;
+  try {
+    const payload = buildServerPayload();
+    const response = await fetch(API_URL, {
+      method: "POST",
+      body: JSON.stringify({ action: "syncData", data: payload })
+    });
+    const result = await response.json();
+    if(result.status === "success") {
+      showToast(customToastMsg || "✅ Tersimpan otomatis ke Spreadsheet!");
+      await fetchData();
+      return true;
+    } else {
+      alert("Gagal menyimpan ke Spreadsheet!");
+      return false;
+    }
+  } catch(err) {
+    alert("Gagal terhubung ke Spreadsheet! Pastikan internet stabil.");
+    return false;
+  } finally {
+    isSyncing = false;
+  }
+}
+
+// SISTEM LOGIN & HAK AKSES
+function openLoginModal() {
+  if (currentUser) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  document.getElementById("loginPassInput").value = "";
+  document.getElementById("loginErrorText").style.display = "none";
+  document.getElementById("loginModal").classList.add("open");
+  setTimeout(() => document.getElementById("loginPassInput").focus(), 100);
+}
+
+function closeLoginModal() {
+  document.getElementById("loginModal").classList.remove("open");
+}
+
+function handleLoginSubmit(e) {
+  e.preventDefault();
+  const pass = document.getElementById("loginPassInput").value.trim();
+  const errEl = document.getElementById("loginErrorText");
+
+  const found = userAccounts.find(u => String(u.pass) === pass);
+  if (!found) {
+    errEl.innerText = "❌ Password / PIN tidak valid!";
+    errEl.style.display = "block";
+    return;
+  }
+
+  if (!found.active && found.role !== "master") {
+    errEl.innerText = `⛔ Akun "${found.name}" sedang dinonaktifkan oleh Master Admin!`;
+    errEl.style.display = "block";
+    return;
+  }
+
+  currentUser = found;
+  sessionStorage.setItem("pixi_vip_active_user", JSON.stringify(currentUser));
+  closeLoginModal();
+  updateAuthUI();
+  renderEvents();
+  showToast(`✅ Login berhasil sebagai ${currentUser.name}!`);
+}
+
+function logoutAccount(forced = false) {
+  currentUser = null;
+  sessionStorage.removeItem("pixi_vip_active_user");
+  closeForm();
+  updateAuthUI();
+  renderEvents();
+  if (forced) {
+    alert("Sesi Anda telah berakhir karena akun dinonaktifkan atau dihapus oleh Master Admin.");
+  } else {
+    showToast("🚪 Berhasil keluar dari akun.");
+  }
+}
+
+function updateAuthUI() {
+  const controls = document.getElementById("adminControls");
+  const btnManage = document.getElementById("btnManageUsers");
+  const accLabel = document.getElementById("activeAccountLabel");
+  const roleBadge = document.getElementById("activeRoleBadge");
+  const btnTopLogin = document.getElementById("btnTopLogin");
+
+  if (currentUser) {
+    controls.style.display = "flex";
+    if (btnTopLogin) btnTopLogin.style.display = "none";
+    accLabel.innerText = currentUser.name;
+    if (isMasterAdmin(currentUser)) {
+      roleBadge.innerText = "👑 Master Admin";
+      roleBadge.className = "role-tag role-master";
+      btnManage.style.display = "inline-block";
+    } else {
+      roleBadge.innerText = "Anggota Pengurus";
+      roleBadge.className = "role-tag role-member";
+      btnManage.style.display = "none";
+    }
+  } else {
+    controls.style.display = "none";
+    btnManage.style.display = "none";
+    if (btnTopLogin) btnTopLogin.style.display = "inline-flex";
+  }
+}
+
+// KELOLA AKUN ANGGOTA (KHUSUS MASTER ADMIN LAW)
+function openUserModal() {
+  if (!isMasterAdmin(currentUser)) return;
+  renderMemberList();
+  document.getElementById("userModal").classList.add("open");
+}
+
+function closeUserModal() {
+  document.getElementById("userModal").classList.remove("open");
+}
+
+function renderMemberList() {
+  const container = document.getElementById("memberListContainer");
+  container.innerHTML = "";
+
+  userAccounts.forEach(u => {
+    const isMaster = u.role === "master";
+    const row = document.createElement("div");
+    row.className = "member-row" + (!u.active ? " disabled" : "");
+
+    const statusBadge = u.active
+      ? `<span class="status-pill status-active">🟢 AKTIF</span>`
+      : `<span class="status-pill status-off">⛔ NONAKTIF</span>`;
+
+    let actionsHtml = `<button class="btn-xs btn-xs-pass" onclick="changeMemberPassword('${u.id}')">🔑 Ubah Password</button>`;
+    if (!isMaster) {
+      actionsHtml += `
+        <button class="btn-xs btn-xs-toggle" onclick="toggleMemberActive('${u.id}')">
+          ${u.active ? '⏸️ Nonaktifkan' : '✅ Aktifkan'}
+        </button>
+        <button class="btn-xs btn-xs-del" onclick="deleteMemberAccount('${u.id}')">🗑️ Hapus</button>
+      `;
+    } else {
+      actionsHtml += `<span class="role-tag role-master">👑 Master Utama</span>`;
+    }
+
+    row.innerHTML = `
+      <div class="member-meta">
+        <div class="member-name">${escapeHTML(u.name)} ${statusBadge}</div>
+        <div class="member-pass">Password Login: <b>${escapeHTML(u.pass)}</b></div>
+      </div>
+      <div class="member-actions">${actionsHtml}</div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+async function handleAddMember(e) {
+  e.preventDefault();
+  if (!isMasterAdmin(currentUser)) return;
+
+  const name = document.getElementById("newMemberName").value.trim();
+  const pass = document.getElementById("newMemberPass").value.trim();
+
+  if (!name || !pass) return;
+  if (userAccounts.some(u => isSameName(u.name, name))) {
+    return alert("Nama anggota tersebut sudah terdaftar!");
+  }
+  if (userAccounts.some(u => String(u.pass) === pass)) {
+    return alert("Password/PIN tersebut sudah digunakan anggota lain! Gunakan password berbeda.");
+  }
+
+  userAccounts.push({
+    id: "usr_" + Date.now(),
+    name: name,
+    pass: pass,
+    role: "member",
+    active: true
+  });
+
+  localStorage.setItem("pixi_vip_users_backup", JSON.stringify(userAccounts));
+  document.getElementById("newMemberName").value = "";
+  document.getElementById("newMemberPass").value = "";
+  renderMemberList();
+  await syncToServer(`✅ Akun "${name}" berhasil ditambahkan & disimpan ke Spreadsheet!`);
+}
+
+async function changeMemberPassword(userId) {
+  if (!isMasterAdmin(currentUser)) return;
+  const target = userAccounts.find(u => u.id === userId);
+  if (!target) return;
+
+  const newPass = prompt(`Masukkan Password / PIN baru untuk "${target.name}":`, target.pass);
+  if (newPass === null) return;
+  const trimmed = newPass.trim();
+  if (!trimmed) return alert("Password tidak boleh kosong!");
+
+  if (userAccounts.some(u => u.id !== userId && String(u.pass) === trimmed)) {
+    return alert("Password tersebut sudah dipakai akun lain!");
+  }
+
+  target.pass = trimmed;
+  localStorage.setItem("pixi_vip_users_backup", JSON.stringify(userAccounts));
+  renderMemberList();
+  await syncToServer(`🔑 Password "${target.name}" berhasil diperbarui di Spreadsheet!`);
+}
+
+async function toggleMemberActive(userId) {
+  if (!isMasterAdmin(currentUser)) return;
+  const target = userAccounts.find(u => u.id === userId);
+  if (!target || target.role === "master") return;
+
+  target.active = !target.active;
+  localStorage.setItem("pixi_vip_users_backup", JSON.stringify(userAccounts));
+  renderMemberList();
+  await syncToServer(target.active ? `✅ Akun "${target.name}" diaktifkan kembali!` : `⏸️ Akun "${target.name}" telah dinonaktifkan!`);
+}
+
+async function deleteMemberAccount(userId) {
+  if (!isMasterAdmin(currentUser)) return;
+  const target = userAccounts.find(u => u.id === userId);
+  if (!target || target.role === "master") return;
+
+  if (!confirm(`Hapus permanen akun anggota "${target.name}"?`)) return;
+  userAccounts = userAccounts.filter(u => u.id !== userId);
+  localStorage.setItem("pixi_vip_users_backup", JSON.stringify(userAccounts));
+  renderMemberList();
+  await syncToServer(`🗑️ Akun "${target.name}" berhasil dihapus dari Spreadsheet!`);
+}
+
+// ATURAN HAK AKSES ITEM AGENDA (MASTER ADMIN VS ANGGOTA)
+function canModifyAgenda(ev, actionType) {
+  if (!currentUser) return false;
+  if (isMasterAdmin(currentUser)) return true;
+
+  if (actionType === "edit") return false;
+
+  if (actionType === "delete") {
+    return isSameName(getEventAuthor(ev), currentUser.name);
+  }
+  return false;
+}
+
+function openAddForm() {
+  if (!currentUser) return;
+  document.getElementById("formTitle").innerText = "Catat Undangan Baru";
+  document.getElementById("formAuthorPreview").innerText = currentUser.name;
+  document.getElementById("editId").value = "";
+  document.getElementById("inputHost").value = "";
+  document.getElementById("inputDate").value = "";
+  document.getElementById("inputTime").value = "";
+  document.getElementById("inputStatus").value = "onschedule";
+  document.getElementById("inputMapLink").value = "";
+  document.getElementById("inputDcLink").value = "";
+  document.getElementById("inputNotes").value = "";
+  document.getElementById("addForm").classList.add("active");
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function openEditForm(id) {
+  if (!currentUser) return;
+  const ev = eventList.find(e => String(e.id) === String(id));
+  if(!ev) return;
+
+  if (!canModifyAgenda(ev, "edit")) {
+    alert("⛔ Akses Ditolak! Hanya Master Admin yang dapat mengubah data undangan yang sudah tercatat.");
+    return;
+  }
+
+  document.getElementById("formTitle").innerText = "✏️ Edit Agenda (Master Admin)";
+  const createdTs = getEventCreatedAt(ev);
+  const createdInfo = createdTs ? ` • Diinput pada ${formatCreatedAtWIB(createdTs)}` : "";
+  document.getElementById("formAuthorPreview").innerText = getEventAuthor(ev) + createdInfo;
+  document.getElementById("editId").value = ev.id;
+
+  let editDate = "";
+  const d = getSafeDateObj(ev.date);
+  if(d) {
+    let yyyy = d.getFullYear();
+    let mm = String(d.getMonth() + 1).padStart(2, '0');
+    let dd = String(d.getDate()).padStart(2, '0');
+    editDate = `${yyyy}-${mm}-${dd}`;
+  }
+
+  let currentStatus = ev.status;
+  if (!["onschedule", "done", "cancel", "reschedule"].includes(currentStatus)) {
+    currentStatus = "onschedule";
+  }
+
+  const { mapLink, dcLink } = parseLinks(ev.link);
+
+  document.getElementById("inputDate").value = editDate;
+  document.getElementById("inputHost").value = ev.host;
+  document.getElementById("inputTime").value = getSafeTime(ev.time);
+  document.getElementById("inputStatus").value = currentStatus;
+  document.getElementById("inputMapLink").value = mapLink;
+  document.getElementById("inputDcLink").value = dcLink;
+  document.getElementById("inputNotes").value = ev.notes;
+  document.getElementById("addForm").classList.add("active");
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function closeForm() {
+  document.getElementById("addForm").classList.remove("active");
+}
+
+// SIMPAN 1x KLIK LANGSUNG KE SPREADSHEET
+async function saveEventLocally() {
+  if (!currentUser) return;
+  const editId = document.getElementById("editId").value;
+  const host = document.getElementById("inputHost").value.trim();
+  const date = document.getElementById("inputDate").value;
+  let rawTime = document.getElementById("inputTime").value;
+  const time = rawTime ? rawTime.substring(0, 5) + " WIB" : "";
+  const status = document.getElementById("inputStatus").value;
+  const mapLink = document.getElementById("inputMapLink").value.trim();
+  const dcLink = document.getElementById("inputDcLink").value.trim();
+  const notes = document.getElementById("inputNotes").value;
+
+  if(!host) {
+    alert("Nama Tuan Rumah wajib diisi!");
+    return;
+  }
+
+  if (editId) {
+    const existing = eventList.find(e => String(e.id) === String(editId));
+    if (!existing || !canModifyAgenda(existing, "edit")) {
+      alert("⛔ Anda tidak memiliki izin untuk mengedit agenda ini!");
+      return;
+    }
+  }
+
+  const saveBtn = document.getElementById("btnSaveLocally");
+  const originalBtnText = saveBtn.innerText;
+  saveBtn.disabled = true;
+  saveBtn.innerText = "⏳ Menyimpan ke Spreadsheet...";
+
+  if(editId) {
+    const index = eventList.findIndex(e => String(e.id) === String(editId));
+    if(index > -1) {
+      const preservedAuthor = getEventAuthor(eventList[index]);
+      const preservedCreatedAt = getEventCreatedAt(eventList[index]); // Kunci waktu input pertama, jangan timpa dengan waktu edit
+      const link = packLinks(mapLink, dcLink, preservedAuthor, preservedCreatedAt);
+      eventList[index] = {
+        id: Number(editId),
+        host,
+        date,
+        time,
+        status,
+        link,
+        notes,
+        author: preservedAuthor,
+        createdAt: preservedCreatedAt
+      };
+    }
+  } else {
+    const nowTs = Date.now();
+    const newId = generateUniqueId();
+    const authorName = currentUser.name;
+    const link = packLinks(mapLink, dcLink, authorName, nowTs);
+    eventList.push({
+      id: newId,
+      host,
+      date,
+      time,
+      status,
+      link,
+      notes,
+      author: authorName,
+      createdAt: nowTs
+    });
+  }
+
+  eventList = sanitizeAndDeduplicate(eventList);
+  sortEventList();
+  renderEvents();
+  closeForm();
+
+  await syncToServer("✅ Undangan berhasil disimpan langsung ke Spreadsheet!");
+
+  saveBtn.disabled = false;
+  saveBtn.innerText = originalBtnText;
+}
+
+// HAPUS 1x KLIK LANGSUNG UPDATE SPREADSHEET
+async function deleteEvent(id) {
+  if (!currentUser) return;
+  const targetIndex = eventList.findIndex(ev => String(ev.id) === String(id));
+  if (targetIndex === -1) return;
+
+  const targetEv = eventList[targetIndex];
+  if (!canModifyAgenda(targetEv, "delete")) {
+    alert(`⛔ Akses Ditolak! Anda hanya bisa menghapus undangan yang Anda input sendiri.`);
+    return;
+  }
+
+  if(confirm(`Yakin ingin menghapus agenda "${targetEv.host}" dari Spreadsheet?`)) {
+    eventList.splice(targetIndex, 1);
+    renderEvents();
+    await syncToServer("🗑️ Agenda berhasil dihapus dari Spreadsheet!");
+  }
+}
+
+function toggleGroup(dateKey) {
+  const group = document.getElementById('group-' + dateKey);
+  if(group) group.classList.toggle('expanded');
+}
+
+function copyAgendaByDate(e, dateKey, dateIndo) {
+  e.stopPropagation();
+  let evs = eventList.filter(ev => {
+    const d = getSafeDateObj(ev.date);
+    if(!d) return dateKey === "TBD";
+    let yyyy = d.getFullYear();
+    let mm = String(d.getMonth() + 1).padStart(2, '0');
+    let dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}` === dateKey;
+  });
+
+  if(evs.length === 0) return;
+
+  let text = `📌 *VIP INVITATION TRACKER*\n📅 *Tanggal:* ${dateIndo}\n\n`;
+  evs.forEach((ev) => {
+    const safeTime = getSafeTime(ev.time).trim();
+    let statusText = ev.status.toUpperCase().replace("-", " ");
+    const { mapLink } = parseLinks(ev.link);
+    const authorName = getEventAuthor(ev);
+
+    text += `🎪 *Tuan Rumah:* ${ev.host}\n`;
+    text += `⏰ *Jam:* ${safeTime !== '-' ? safeTime + ' WIB' : 'TBD'}\n`;
+    text += `✅ *Status:* ${statusText}\n`;
+    text += `✍️ *Dicatat Oleh:* ${authorName}\n`;
+    if(mapLink) text += `🗺️ *Link Map/Acara:* ${mapLink}\n`;
+    if(ev.notes) text += `📝 *Catatan:* ${ev.notes}\n`;
+    text += `\n`;
+  });
+
+  navigator.clipboard.writeText(text).then(() => {
+    showToast("📋 Berhasil copy jadwal (Tanpa Link DC)!");
+  }).catch(err => {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast("📋 Berhasil copy jadwal (Tanpa Link DC)!");
+  });
+}
+
+// Membuat elemen kartu event (dipakai baik untuk tampilan per tanggal maupun urutan input)
+function buildEventCardElement(ev, showEventDateBadge = false) {
+  const safeTime = getSafeTime(ev.time);
+  const card = document.createElement("div");
+
+  const createdTs = getEventCreatedAt(ev);
+  const isNew = isRecentlyAdded(createdTs);
+  card.className = "event-card" + (isNew ? " recently-added" : "");
+
+  let currentStatus = ev.status || "onschedule";
+  if (["pending", "confirmed"].includes(currentStatus)) currentStatus = "onschedule";
+  if (currentStatus === "declined") currentStatus = "cancel";
+
+  let statusClass = "status-" + currentStatus;
+  let statusText = currentStatus.toUpperCase().replace("-", " ");
+
+  const canEdit = canModifyAgenda(ev, "edit");
+  const canDelete = canModifyAgenda(ev, "delete");
+  const authorName = getEventAuthor(ev);
+
+  let adminBtns = "";
+  if (canEdit) {
+    adminBtns += `<button class="btn-sm edit-btn" onclick="openEditForm('${ev.id}')">✏️ Edit</button>`;
+  }
+  if (canDelete) {
+    adminBtns += `<button class="btn-sm delete-btn" onclick="deleteEvent('${ev.id}')">🗑️ Hapus</button>`;
+  }
+
+  let lockNotice = "";
+  if (currentUser && !canEdit && !canDelete) {
+    lockNotice = `<span class="protected-info">🔒 Diinput oleh ${escapeHTML(authorName)} (Terkunci)</span>`;
+  }
+
+  const { mapLink, dcLink } = parseLinks(ev.link);
+  let discordProfileHtml = "";
+  let linkBtn = "";
+
+  if(dcLink) {
+    const match = dcLink.match(/users\/(\d+)/);
+    const userId = match ? match[1] : "User";
+    const avatarNum = match ? ((parseInt(userId.substring(userId.length - 2)) || 0) % 6) : 0;
+    const avatarUrl = `https://cdn.discordapp.com/embed/avatars/${avatarNum}.png`;
+
+    discordProfileHtml = `
+      <a href="${dcLink}" target="_blank" class="discord-card">
+        <img src="${avatarUrl}" style="width:36px; height:36px; border-radius:50%; border:2px solid #3b82f6;">
+        <div style="flex:1;">
+          <div style="font-size:0.85rem; font-weight:bold; color:#1d4ed8;">Discord Pengundang</div>
+          <div style="font-size:0.75rem; color:#64748b;">ID: ${userId} (Klik untuk Profil/DM)</div>
+        </div>
+        <div style="font-size:1.2rem;">💬</div>
+      </a>
+    `;
+  }
+
+  if (mapLink) {
+    linkBtn = `<a href="${mapLink}" target="_blank" class="btn-sm link-btn">🗺️ Buka Map / Acara</a>`;
+  }
+
+  let eventDateBadgeHtml = "";
+  if (showEventDateBadge) {
+    eventDateBadgeHtml = `<span class="badge-event-day">📅 ${escapeHTML(formatDateIndo(ev.date))}</span>`;
+  }
+
+  let createdBadgeHtml = "";
+  if (createdTs) {
+    const formattedInput = formatCreatedAtWIB(createdTs);
+    const relTime = getRelativeTimeIndo(createdTs);
+    createdBadgeHtml = `
+      <span class="badge-created ${isNew ? '' : 'old-input'}" title="Waktu penginputan agenda">
+        🕒 Input: ${escapeHTML(formattedInput)} (${escapeHTML(relTime)})
+      </span>
+    `;
+  }
+
+  const newPillHtml = isNew ? `<span class="badge-new-pill">🆕 BARU</span>` : "";
+  let notesHtml = ev.notes ? `<div class="event-notes">${escapeHTML(ev.notes)}</div>` : "";
+
+  card.innerHTML = `
+    <div class="event-header-top">
+      <div>
+        <div class="event-title">🎪 ${escapeHTML(ev.host)} ${newPillHtml}</div>
+        <div class="event-datetime">
+          ${eventDateBadgeHtml}
+          <span class="badge-date">⏰ ${safeTime !== '-' ? safeTime + ' WIB' : '-'}</span>
+          <span class="badge-author">✍️ Diinput: ${escapeHTML(authorName)}</span>
+          ${createdBadgeHtml}
+        </div>
+      </div>
+      <span class="status-badge ${statusClass}">${statusText}</span>
+    </div>
+    ${discordProfileHtml}
+    ${notesHtml}
+    <div class="action-buttons">
+      ${lockNotice}
+      ${linkBtn}
+      ${adminBtns}
+    </div>
+  `;
+  return card;
+}
+
+function renderEvents() {
+  const container = document.getElementById("eventsContainer");
+  container.innerHTML = "";
+
+  const now = new Date();
+  const todayYyyy = now.getFullYear();
+  const todayMm = String(now.getMonth() + 1).padStart(2, '0');
+  const todayDd = String(now.getDate()).padStart(2, '0');
+  const todayKey = `${todayYyyy}-${todayMm}-${todayDd}`;
+
+  const monthPicker = document.getElementById("monthPicker");
+  const searchInput = document.getElementById("searchInput") ? document.getElementById("searchInput").value.toLowerCase().trim() : "";
+  const sortMode = document.getElementById("sortMode") ? document.getElementById("sortMode").value : "date";
+
+  let targetMonth = now.getMonth();
+  let targetYear = now.getFullYear();
+
+  if (monthPicker && monthPicker.value) {
+    const parts = monthPicker.value.split('-');
+    targetYear = parseInt(parts[0], 10);
+    targetMonth = parseInt(parts[1], 10) - 1;
+  }
+
+  let filteredList = eventList.filter(ev => {
+    const d = getSafeDateObj(ev.date);
+    if(!d) return false;
+
+    if (searchInput !== "") {
+      const hostMatch = ev.host && ev.host.toLowerCase().includes(searchInput);
+      const notesMatch = ev.notes && ev.notes.toLowerCase().includes(searchInput);
+      const statusMatch = ev.status && ev.status.toLowerCase().includes(searchInput);
+      const authorMatch = getEventAuthor(ev).toLowerCase().includes(searchInput);
+      const createdMatch = formatCreatedAtWIB(getEventCreatedAt(ev)).toLowerCase().includes(searchInput);
+      return hostMatch || notesMatch || statusMatch || authorMatch || createdMatch;
+    }
+
+    return d.getMonth() === targetMonth && d.getFullYear() === targetYear;
+  });
+
+  const monthName = months[targetMonth];
+  const banner = document.createElement("div");
+  banner.className = "filter-banner";
+  const sortLabel = sortMode === "newest" ? "Urutan: Input Terbaru" : (sortMode === "oldest" ? "Urutan: Input Terlama" : "Urutan: Tanggal Acara");
+
+  if (searchInput !== "") {
+    banner.innerHTML = `<span>🔍 Hasil pencarian: "<b>${escapeHTML(searchInput)}</b>" (${filteredList.length} agenda)</span><span style="font-size:0.8rem; opacity:0.85;">${sortLabel}</span>`;
+  } else {
+    banner.innerHTML = `<span>📅 Jadwal Bulan: <b>${monthName.toUpperCase()} ${targetYear}</b> (${filteredList.length} agenda)</span><span style="font-size:0.8rem; opacity:0.85;">${sortLabel}</span>`;
+  }
+  container.appendChild(banner);
+
+  if(filteredList.length === 0) {
+    const emptyDiv = document.createElement("div");
+    emptyDiv.style = "text-align:center; padding:40px; color:#9ba1b0; font-size: 1.1rem;";
+    if (searchInput !== "") {
+      emptyDiv.innerHTML = "❌ Tidak ditemukan acara dengan kata kunci tersebut.";
+    } else {
+      emptyDiv.innerHTML = "Tidak ada undangan di bulan ini.";
+    }
+    container.appendChild(emptyDiv);
+    return;
+  }
+
+  // MODE URUTKAN BERDASARKAN WAKTU INPUT (TERBARU / TERLAMA)
+  if (sortMode === "newest" || sortMode === "oldest") {
+    const sortedByInput = [...filteredList].sort((a, b) => {
+      const ca = getEventCreatedAt(a) || 0;
+      const cb = getEventCreatedAt(b) || 0;
+      return sortMode === "newest" ? (cb - ca) : (ca - cb);
+    });
+
+    sortedByInput.forEach(ev => {
+      container.appendChild(buildEventCardElement(ev, true));
+    });
+    return;
+  }
+
+  // MODE DEFAULT: KELOMPOKKAN BERDASARKAN TANGGAL ACARA
+  let groups = {};
+  filteredList.forEach(ev => {
+    const d = getSafeDateObj(ev.date);
+    let dateKey = "TBD";
+    let dateIndo = "TBD";
+    if(d) {
+      let yyyy = d.getFullYear();
+      let mm = String(d.getMonth() + 1).padStart(2, '0');
+      let dd = String(d.getDate()).padStart(2, '0');
+      dateKey = `${yyyy}-${mm}-${dd}`;
+      dateIndo = formatDateIndo(ev.date);
+    }
+    if(!groups[dateKey]) groups[dateKey] = { dateIndo: dateIndo, events: [], isToday: dateKey === todayKey, forceExpand: searchInput !== "" };
+    groups[dateKey].events.push(ev);
+  });
+
+  let groupArray = Object.keys(groups).map(key => ({
+    key: key,
+    dateIndo: groups[key].dateIndo,
+    events: groups[key].events,
+    isToday: groups[key].isToday,
+    forceExpand: groups[key].forceExpand
+  }));
+
+  groupArray.sort((a, b) => {
+    if (a.isToday) return -1;
+    if (b.isToday) return 1;
+    return a.key.localeCompare(b.key);
+  });
+
+  groupArray.forEach(group => {
+    const groupDiv = document.createElement("div");
+    groupDiv.className = "date-group";
+    groupDiv.id = "group-" + group.key;
+
+    if(group.isToday || group.forceExpand) {
+      groupDiv.classList.add("expanded");
+    }
+    if(group.isToday) {
+      groupDiv.classList.add("today");
+    }
+
+    const headerDiv = document.createElement("div");
+    headerDiv.className = "date-group-header";
+    headerDiv.onclick = function() { toggleGroup(group.key); };
+
+    let titleHtml = `<h3>📅 ${group.dateIndo}`;
+    if(group.isToday) titleHtml += ` <span style="font-size:0.75rem; background:var(--accent-green); color:white; padding:2px 8px; border-radius:12px; margin-left:8px;">HARI INI</span>`;
+    titleHtml += `</h3>`;
+
+    headerDiv.innerHTML = `
+      ${titleHtml}
+      <div class="header-actions">
+        <button class="copy-date-btn" onclick="copyAgendaByDate(event, '${group.key}', '${group.dateIndo}')">📋 Copy</button>
+        <div class="expand-icon">▼</div>
+      </div>
+    `;
+    groupDiv.appendChild(headerDiv);
+
+    const bodyDiv = document.createElement("div");
+    bodyDiv.className = "date-group-body";
+
+    group.events.forEach(ev => {
+      bodyDiv.appendChild(buildEventCardElement(ev, false));
+    });
+
+    groupDiv.appendChild(bodyDiv);
+    container.appendChild(groupDiv);
+  });
+}
+
+function escapeHTML(str) {
+  if(!str) return "";
+  return String(str).replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag));
+}
+
+function showToast(msg) {
+  const toast = document.getElementById("toast");
+  if(msg) toast.innerText = msg;
+  toast.classList.add("show");
+  setTimeout(() => { toast.classList.remove("show"); }, 2400);
+}
+
+window.onload = fetchData;
+</script>
+</body>
+</html>
