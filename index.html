@@ -20,8 +20,8 @@
     color-scheme: light;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  body { background-color: var(--bg-color); color: var(--text-main); padding: 24px 16px; line-height: 1.6; }
-  .container { max-width: 800px; margin: 0 auto; padding-bottom: 80px; }
+  body { background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; }
+  .container { max-width: 800px; margin: 0 auto; padding: 24px 16px 80px; }
 
   header { text-align: center; margin-bottom: 25px; padding-bottom: 10px; }
   .header-banner { width: 100%; height: 180px; object-fit: cover; border-radius: 14px; margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); display: block; }
@@ -37,10 +37,12 @@
 
   .btn-toggle-form { background: var(--accent); color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3); transition: 0.2s;}
   .btn-toggle-form:hover { background: var(--accent-hover); transform: translateY(-1px); }
-  .btn-manage-users { background: #fffbeb; color: var(--accent-gold); border: 1px solid #fde68a; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: none;}
+  .btn-manage-users { background: #fffbeb; color: var(--accent-gold); border: 1px solid #fde68a; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: none;}
   .btn-manage-users:hover { background: #fef3c7; }
-  .btn-logout { background: #fef2f2; color: var(--accent-red); border: 1px solid #fecaca; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.2s;}
-  .btn-logout:hover { background: #fee2e2; }
+  .btn-manage-rules { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: none;}
+  .btn-manage-rules:hover { background: #fee2e2; }
+  .btn-logout { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.2s;}
+  .btn-logout:hover { background: #e2e8f0; }
 
   .add-form-container { background: var(--card-bg); border: 2px solid var(--accent); border-radius: 14px; padding: 24px; margin-bottom: 30px; display: none; box-shadow: 0 10px 25px rgba(59, 130, 246, 0.1); }
   .add-form-container.active { display: block; animation: fadeIn 0.3s ease; }
@@ -53,6 +55,12 @@
   select.form-control { cursor: pointer; }
   textarea.form-control { resize: vertical; min-height: 90px; }
 
+  .date-policy-box { margin-top: -6px; margin-bottom: 16px; padding: 11px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; display: none; line-height: 1.45; }
+  .date-policy-box.ok { display: block; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .date-policy-box.info { display: block; background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; }
+  .date-policy-box.warn { display: block; background: #fffbeb; border: 1px solid #fde68a; color: #b45309; }
+  .date-policy-box.blocked { display: block; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; }
+
   .form-actions { display: flex; gap: 12px; margin-top: 24px; }
   .btn-save { background: #10b981; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2); font-size: 1rem; transition: 0.2s; }
   .btn-save:hover { background: #059669; }
@@ -62,21 +70,36 @@
   .btn-login-top { background: var(--accent); color: #ffffff; border: none; padding: 11px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.9rem; transition: 0.2s; box-shadow: 0 2px 6px rgba(59, 130, 246, 0.25); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
   .btn-login-top:hover { background: var(--accent-hover); transform: translateY(-1px); }
 
-  .search-bar { display: flex; gap: 10px; background: var(--card-bg); padding: 14px 16px; border-radius: 12px; border: 1px solid var(--card-border); margin-bottom: 24px; align-items:center; box-shadow: 0 2px 8px rgba(0,0,0,0.02); flex-wrap: wrap;}
+  .search-bar { display: flex; gap: 10px; background: var(--card-bg); padding: 14px 16px; border-radius: 12px; border: 1px solid var(--card-border); margin-bottom: 20px; align-items:center; box-shadow: 0 2px 8px rgba(0,0,0,0.02); flex-wrap: wrap;}
   .search-bar input[type="month"] { flex: 1; min-width:130px; margin:0; cursor: pointer; padding: 10px 12px; }
   .search-bar input[type="text"] { flex: 2; min-width:160px; margin:0; padding: 10px 12px; }
   .search-bar select { flex: 1; min-width: 155px; margin: 0; padding: 10px 12px; font-weight: 600; font-size: 0.88rem; }
 
-  .filter-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 12px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .filter-banner { background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8; padding: 12px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+
+  .policy-summary-bar { background: #ffffff; border: 1px solid var(--card-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 0.83rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+  .policy-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip-policy { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 99px; font-weight: 700; font-size: 0.76rem; }
+  .chip-limit { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .chip-red { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .chip-custom { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
 
   .date-group { margin-bottom: 15px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.02);}
-  .date-group-header { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 14px 16px; border-left: 4px solid var(--accent); cursor: pointer; user-select: none; transition: background 0.2s; }
+  .date-group-header { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 14px 16px; border-left: 4px solid var(--accent); cursor: pointer; user-select: none; transition: background 0.2s; gap: 10px; }
   .date-group-header:hover { background: #f1f5f9; }
-  .date-group-header h3 { font-size: 1.05rem; color: #334155; display:flex; align-items:center; gap:8px; margin: 0; flex:1; flex-wrap: wrap;}
+  .date-group-header h3 { font-size: 1.02rem; color: #334155; display:flex; align-items:center; gap:8px; margin: 0; flex:1; flex-wrap: wrap;}
   .date-group.today .date-group-header { background: #ecfdf5; border-left-color: #10b981; }
   .date-group.today .date-group-header h3 { color: #047857; }
+  .date-group.red-date .date-group-header { background: #fef2f2; border-left-color: #dc2626; }
+  .date-group.red-date .date-group-header h3 { color: #b91c1c; }
+
+  .quota-badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; font-weight: 800; }
+  .quota-open { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+  .quota-full { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+  .quota-red { background: #dc2626; color: #ffffff; }
+
   .header-actions { display: flex; gap: 10px; align-items: center; }
-  .expand-icon { font-size: 1.2rem; color: #94a3b8; transition: transform 0.3s; padding-left:10px;}
+  .expand-icon { font-size: 1.2rem; color: #94a3b8; transition: transform 0.3s; padding-left:6px;}
   .date-group.expanded .expand-icon { transform: rotate(180deg); color: var(--accent);}
   .date-group-body { display: none; padding: 15px; background: #ffffff; border-top: 1px solid var(--card-border); }
   .date-group.expanded .date-group-body { display: block; animation: slideDown 0.3s ease; }
@@ -108,7 +131,7 @@
   .btn-sm { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; padding: 8px 16px; font-size: 0.85rem; font-weight: 700; border-radius: 8px; cursor: pointer; text-decoration: none; transition: 0.2s;}
   .btn-sm:hover { opacity: 0.9; transform: translateY(-1px); }
   .link-btn { background: var(--accent); color: white; box-shadow: 0 2px 6px rgba(59, 130, 246, 0.25); }
-  .copy-date-btn { background: #6366f1; color: white; padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; border: none; cursor: pointer; box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);}
+  .copy-date-btn { background: #6366f1; color: white; padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; border: none; cursor: pointer; box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);}
   .copy-date-btn:hover { background: #4f46e5; }
   .edit-btn { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
   .delete-btn { background: #fef2f2; color: var(--accent-red); border: 1px solid #fca5a5; }
@@ -116,17 +139,24 @@
   /* MODAL POPUP */
   .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9000; }
   .modal-overlay.open { display: flex; }
-  .modal-card { background: #ffffff; border: 1px solid var(--card-border); border-radius: 16px; max-width: 580px; width: 100%; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.18); max-height: 90vh; overflow-y: auto; }
+  .modal-card { background: #ffffff; border: 1px solid var(--card-border); border-radius: 16px; max-width: 600px; width: 100%; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.18); max-height: 90vh; overflow-y: auto; }
   .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--card-border); }
-  .modal-header h3 { font-size: 1.18rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+  .modal-header h3 { font-size: 1.15rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
   .btn-close-modal { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 8px; font-weight: 800; cursor: pointer; color: #475569; }
   .btn-close-modal:hover { background: #e2e8f0; }
 
-  .member-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 10px; background: #f8fafc; flex-wrap: wrap; }
+  .rule-section { background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid var(--card-border); margin-bottom: 16px; }
+  .rule-section-title { font-weight: 800; font-size: 0.88rem; margin-bottom: 10px; color: var(--text-main); display: flex; align-items: center; gap: 6px; }
+  .quick-num-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .btn-quick-num { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .btn-quick-num:hover { border-color: var(--accent); color: var(--accent); background: #eff6ff; }
+
+  .member-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 8px; background: #f8fafc; flex-wrap: wrap; }
   .member-row.disabled { opacity: 0.6; background: #fef2f2; border-color: #fecaca; }
+  .member-row.red-row { background: #fef2f2; border-color: #fecaca; }
   .member-meta { flex: 1; min-width: 180px; }
-  .member-name { font-weight: 800; font-size: 0.95rem; color: var(--text-main); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .member-pass { font-size: 0.8rem; color: var(--text-muted); font-family: ui-monospace, monospace; margin-top: 2px; }
+  .member-name { font-weight: 800; font-size: 0.92rem; color: var(--text-main); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .member-pass { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
   .status-pill { font-size: 0.7rem; padding: 2px 7px; border-radius: 99px; font-weight: 800; }
   .status-active { background: #d1fae5; color: #065f46; }
   .status-off { background: #fee2e2; color: #991b1b; }
@@ -160,7 +190,7 @@
     🎉 Event PIXI
   </a>
 </nav>
-  
+
 <div class="toast" id="toast">✅ Aksi Berhasil!</div>
 
 <div class="container">
@@ -178,7 +208,8 @@
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
       <button class="btn-toggle-form" onclick="openAddForm()">+ Catat Undangan</button>
-      <button class="btn-manage-users" id="btnManageUsers" onclick="openUserModal()">👑 Kelola Akun Anggota</button>
+      <button class="btn-manage-rules" id="btnManageRules" onclick="openRulesModal()">⚙️ Atur Tanggal & Kuota</button>
+      <button class="btn-manage-users" id="btnManageUsers" onclick="openUserModal()">👑 Kelola Akun</button>
       <button class="btn-logout" onclick="logoutAccount()">🚪 Keluar</button>
     </div>
   </div>
@@ -197,13 +228,17 @@
     <div style="display:flex; gap:12px; flex-wrap:wrap;">
       <div class="form-group" style="flex:1; min-width:140px;">
         <label>Tanggal Acara</label>
-        <input type="date" id="inputDate" class="form-control">
+        <input type="date" id="inputDate" class="form-control" onchange="checkSelectedDatePolicy()">
       </div>
       <div class="form-group" style="flex:1; min-width:140px;">
         <label>Jam Acara (WIB)</label>
         <input type="time" id="inputTime" class="form-control">
       </div>
     </div>
+
+    <!-- INFO KUOTA / TANGGAL MERAH REALTIME -->
+    <div id="datePolicyNotice" class="date-policy-box"></div>
+
     <div class="form-group">
       <label>Status Kehadiran</label>
       <select id="inputStatus" class="form-control">
@@ -284,9 +319,8 @@
       Tambahkan akun anggota yang diizinkan menginput agenda, ubah password mereka kapan saja, atau nonaktifkan akunnya. Setiap perubahan otomatis tersimpan ke Spreadsheet.
     </p>
 
-    <!-- Form Tambah Anggota Baru -->
-    <form onsubmit="handleAddMember(event)" style="background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid var(--card-border); margin-bottom: 18px;">
-      <div style="font-weight: 800; font-size: 0.85rem; margin-bottom: 10px; color: var(--accent);">➕ Tambah Akun Anggota Baru</div>
+    <form onsubmit="handleAddMember(event)" class="rule-section">
+      <div class="rule-section-title" style="color: var(--accent);">➕ Tambah Akun Anggota Baru</div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <input type="text" id="newMemberName" class="form-control" placeholder="Nama Anggota (Cth: Kak Rere)" required style="flex: 1; min-width: 160px; padding: 9px 12px;">
         <input type="text" id="newMemberPass" class="form-control" placeholder="Password / PIN Login" required style="flex: 1; min-width: 140px; padding: 9px 12px;">
@@ -299,16 +333,101 @@
   </div>
 </div>
 
+<!-- MODAL PENGATURAN TANGGAL MERAH & BATAS KUOTA (KHUSUS MASTER ADMIN) -->
+<div class="modal-overlay" id="rulesModal" onclick="closeRulesModal()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>⚙️ Pengaturan Tanggal Merah & Kuota</h3>
+      <button class="btn-close-modal" onclick="closeRulesModal()">✕</button>
+    </div>
+    <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
+      Hanya <b>Master Admin</b> yang dapat mengatur batas input per bulan, tanggal merah, maupun kuota khusus per tanggal. Agenda berstatus <b>CANCEL</b> tidak memotong kuota harian.
+    </p>
+
+    <!-- 1. BATAS DEFAULT PER BULAN -->
+    <form onsubmit="handleSaveMonthlyLimit(event)" class="rule-section">
+      <div class="rule-section-title" style="color: var(--accent);">📅 1. Batas Default Input per Bulan</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;">
+        <div style="flex: 1; min-width: 145px;">
+          <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Pilih Bulan</label>
+          <input type="month" id="ruleMonthInput" class="form-control" required style="padding: 9px 10px;">
+        </div>
+        <div style="flex: 1; min-width: 120px;">
+          <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Maks. Input / Hari</label>
+          <input type="number" id="ruleMonthLimitInput" class="form-control" min="0" max="50" value="2" required style="padding: 9px 10px;">
+        </div>
+        <button type="submit" class="btn-toggle-form" style="padding: 10px 14px;">💾 Simpan</button>
+      </div>
+      <div class="quick-num-btns">
+        <span style="font-size:0.74rem; color:var(--text-muted); align-self:center;">Pilih cepat:</span>
+        <button type="button" class="btn-quick-num" onclick="document.getElementById('ruleMonthLimitInput').value=2">2 / hari</button>
+        <button type="button" class="btn-quick-num" onclick="document.getElementById('ruleMonthLimitInput').value=3">3 / hari</button>
+        <button type="button" class="btn-quick-num" onclick="document.getElementById('ruleMonthLimitInput').value=4">4 / hari</button>
+        <button type="button" class="btn-quick-num" onclick="document.getElementById('ruleMonthLimitInput').value=0">0 (Tanpa Batas)</button>
+      </div>
+    </form>
+
+    <!-- 2. PENGATURAN KHUSUS PER TANGGAL (TANGGAL MERAH / KUOTA 2 ATAU 3) -->
+    <form onsubmit="handleSaveDateOverride(event)" class="rule-section">
+      <div class="rule-section-title" style="color: #b91c1c;">🔴 2. Atur Tanggal Merah atau Kuota Khusus Tanggal</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+        <div style="flex: 1; min-width: 145px;">
+          <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Pilih Tanggal</label>
+          <input type="date" id="ruleDateInput" class="form-control" required style="padding: 9px 10px;">
+        </div>
+        <div style="flex: 1.3; min-width: 170px;">
+          <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Jenis Pengaturan</label>
+          <select id="ruleDateType" class="form-control" onchange="toggleRuleDateLimitField()" style="padding: 9px 10px;">
+            <option value="red">🔴 Tanggal Merah (Terkunci)</option>
+            <option value="limit">🔢 Kuota Khusus (2 / 3 / dst.)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="ruleDateLimitWrap" style="display: none; margin-bottom: 10px;">
+        <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Kuota Khusus untuk Tanggal Ini</label>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <input type="number" id="ruleDateLimitInput" class="form-control" min="1" max="50" value="3" style="width: 110px; padding: 8px 10px;">
+          <button type="button" class="btn-quick-num" onclick="document.getElementById('ruleDateLimitInput').value=1">1 slot</button>
+          <button type="button" class="btn-quick-num" onclick="document.getElementById('ruleDateLimitInput').value=2">2 slot</button>
+          <button type="button" class="btn-quick-num" onclick="document.getElementById('ruleDateLimitInput').value=3">3 slot</button>
+          <button type="button" class="btn-quick-num" onclick="document.getElementById('ruleDateLimitInput').value=4">4 slot</button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <input type="text" id="ruleDateNote" class="form-control" placeholder="Keterangan opsional (Cth: Libur Nasional / Weekend)" style="flex: 1; min-width: 180px; padding: 9px 12px;">
+        <button type="submit" class="btn-toggle-form" style="padding: 9px 16px; background: #dc2626;">💾 Simpan Tanggal</button>
+      </div>
+    </form>
+
+    <!-- DAFTAR ATURAN AKTIF -->
+    <div style="font-weight: 800; font-size: 0.85rem; margin-bottom: 8px; color: var(--text-main);">📋 Daftar Batas Bulanan Tersimpan</div>
+    <div id="monthlyRulesList" style="margin-bottom: 16px;"></div>
+
+    <div style="font-weight: 800; font-size: 0.85rem; margin-bottom: 8px; color: var(--text-main);">📌 Daftar Tanggal Merah & Kuota Khusus</div>
+    <div id="dateOverridesList"></div>
+  </div>
+</div>
+
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbzA9kN0DW1fm6P5ClhC_xe3HQrdgE9gTIplzeuOOJKzpt94A2rMz4rGVbbNLxPg-Cp1uA/exec";
 
-// Baris sistem khusus untuk menyimpan daftar akun di dalam Spreadsheet yang sama tanpa mengganggu agenda
+// Baris sistem khusus di dalam Spreadsheet agar tidak mengganggu data agenda
 const SYSTEM_USERS_RECORD_ID = 999999999001;
 const SYSTEM_USERS_HOST_KEY = "__PIXI_VIP_SYSTEM_USERS__";
+const SYSTEM_SETTINGS_RECORD_ID = 999999999002;
+const SYSTEM_SETTINGS_HOST_KEY = "__PIXI_VIP_SYSTEM_SETTINGS__";
+
 const MASTER_DEFAULT = { id: "master_law", name: "Law (Master Admin)", pass: "Pixilaw", role: "master", active: true };
 
 let eventList = [];
 let userAccounts = [MASTER_DEFAULT];
+let scheduleSettings = {
+  monthlyDefaults: {}, // { "YYYY-MM": 2 }
+  dateOverrides: {}    // { "YYYY-MM-DD": { type: "red" | "limit", limit: 3, note: "..." } }
+};
+
 let currentUser = JSON.parse(sessionStorage.getItem("pixi_vip_active_user")) || null;
 let isSyncing = false;
 
@@ -329,7 +448,6 @@ function generateUniqueId() {
   return Date.now() + Math.floor(Math.random() * 100000);
 }
 
-// Parse & bungkus link beserta nama penginput & waktu input (mapLink|||dcLink|||author|||createdAt)
 function parseLinks(rawLink) {
   if(!rawLink) return { mapLink: "", dcLink: "", author: "Admin", createdAt: null };
   const str = String(rawLink);
@@ -363,7 +481,6 @@ function getEventAuthor(ev) {
   return parsed.author || "Admin";
 }
 
-// Ambil timestamp waktu input (otomatis baca dari data baru, atau fallback dari ID timestamp untuk data lama)
 function getEventCreatedAt(ev) {
   if (!ev) return null;
   if (ev.createdAt && !isNaN(Number(ev.createdAt)) && Number(ev.createdAt) > 1704067200000) {
@@ -372,14 +489,12 @@ function getEventCreatedAt(ev) {
   const parsed = parseLinks(ev.link);
   if (parsed.createdAt) return parsed.createdAt;
   const idNum = Number(ev.id);
-  // Rentang timestamp valid 2024 - 2030 (fallback otomatis untuk undangan lama)
   if (!isNaN(idNum) && idNum >= 1704067200000 && idNum <= 1924992000000) {
     return idNum;
   }
   return null;
 }
 
-// Format waktu input ke WIB (GMT+7) agar seragam untuk semua staff
 function formatCreatedAtWIB(ts) {
   if (!ts) return "";
   const utcMs = Number(ts);
@@ -393,7 +508,6 @@ function formatCreatedAtWIB(ts) {
   return `${dd} ${mmm} ${yyyy}, ${hh}:${mm} WIB`;
 }
 
-// Format keterangan waktu relatif ("Baru saja", "2 jam lalu", "5 hari lalu")
 function getRelativeTimeIndo(ts) {
   if (!ts) return "";
   const diffMs = Date.now() - Number(ts);
@@ -409,7 +523,6 @@ function getRelativeTimeIndo(ts) {
   return `${monthsDiff} bulan lalu`;
 }
 
-// Penanda apakah diinput dalam 24 jam terakhir
 function isRecentlyAdded(ts) {
   if (!ts) return false;
   const diffMs = Date.now() - Number(ts);
@@ -428,10 +541,26 @@ function getSafeDateObj(dateStr) {
   return d;
 }
 
+function getDateKey(dateStr) {
+  const d = getSafeDateObj(dateStr);
+  if (!d) return "";
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+
 function formatDateIndo(dateStr) {
   const d = getSafeDateObj(dateStr);
   if(!d) return "TBD";
   return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function formatMonthIndo(monthKey) {
+  if (!monthKey || !monthKey.includes("-")) return monthKey;
+  const [yyyy, mm] = monthKey.split("-");
+  const mIdx = parseInt(mm, 10) - 1;
+  return `${months[mIdx] || mm} ${yyyy}`;
 }
 
 function getSafeTime(timeStr) {
@@ -450,7 +579,125 @@ function getSafeTime(timeStr) {
   return str.trim();
 }
 
-// Membersihkan ID Kembar, Data Duplikat, dan mengekstrak daftar akun pengurus dari Server
+// LOGIKA CEK KEBIJAKAN TANGGAL MERAH & KUOTA HARIAN
+function countActiveEventsOnDate(dateKey, excludeEventId = null) {
+  if (!dateKey) return 0;
+  return eventList.filter(ev => {
+    if (excludeEventId && String(ev.id) === String(excludeEventId)) return false;
+    if (ev.status === "cancel" || ev.status === "declined") return false;
+    return getDateKey(ev.date) === dateKey;
+  }).length;
+}
+
+function getDatePolicy(dateKey, excludeEventId = null) {
+  if (!dateKey || dateKey.length < 10) {
+    return { isRed: false, limit: 0, used: 0, remaining: Infinity, note: "", source: "none" };
+  }
+  const monthKey = dateKey.substring(0, 7);
+  const override = scheduleSettings.dateOverrides ? scheduleSettings.dateOverrides[dateKey] : null;
+  const monthlyLimit = (scheduleSettings.monthlyDefaults && scheduleSettings.monthlyDefaults[monthKey] !== undefined)
+    ? Number(scheduleSettings.monthlyDefaults[monthKey])
+    : 0;
+
+  const used = countActiveEventsOnDate(dateKey, excludeEventId);
+
+  if (override && override.type === "red") {
+    return {
+      isRed: true,
+      limit: 0,
+      used,
+      remaining: 0,
+      note: override.note || "",
+      source: "date_red"
+    };
+  }
+
+  if (override && override.type === "limit" && Number(override.limit) > 0) {
+    const lim = Number(override.limit);
+    return {
+      isRed: false,
+      limit: lim,
+      used,
+      remaining: Math.max(0, lim - used),
+      note: override.note || "",
+      source: "date_custom"
+    };
+  }
+
+  if (monthlyLimit > 0) {
+    return {
+      isRed: false,
+      limit: monthlyLimit,
+      used,
+      remaining: Math.max(0, monthlyLimit - used),
+      note: "",
+      source: "monthly"
+    };
+  }
+
+  return { isRed: false, limit: 0, used, remaining: Infinity, note: "", source: "none" };
+}
+
+function checkSelectedDatePolicy() {
+  const dateVal = document.getElementById("inputDate").value;
+  const editId = document.getElementById("editId").value || null;
+  const noticeEl = document.getElementById("datePolicyNotice");
+  const saveBtn = document.getElementById("btnSaveLocally");
+
+  if (!dateVal) {
+    noticeEl.className = "date-policy-box";
+    noticeEl.innerHTML = "";
+    saveBtn.disabled = false;
+    return;
+  }
+
+  const policy = getDatePolicy(dateVal, editId);
+  const master = isMasterAdmin(currentUser);
+
+  if (policy.isRed) {
+    const noteTxt = policy.note ? ` (${escapeHTML(policy.note)})` : "";
+    if (master) {
+      noticeEl.className = "date-policy-box warn";
+      noticeEl.innerHTML = `🔴 <b>TANGGAL MERAH${noteTxt}.</b> Admin biasa tidak dapat mengisi tanggal ini. Sebagai Master Admin, Anda tetap dapat menyimpan jika diperlukan.`;
+      saveBtn.disabled = false;
+    } else {
+      noticeEl.className = "date-policy-box blocked";
+      noticeEl.innerHTML = `🔴 <b>TANGGAL MERAH${noteTxt}.</b> Tanggal ini dikunci oleh Master Admin dan tidak dapat diisi jadwal baru.`;
+      saveBtn.disabled = true;
+    }
+    return;
+  }
+
+  if (policy.limit > 0) {
+    const sourceLabel = policy.source === "date_custom"
+      ? `Kuota khusus tanggal ini${policy.note ? ' (' + escapeHTML(policy.note) + ')' : ''}`
+      : `Batas standar bulan ${formatMonthIndo(dateVal.substring(0, 7))}`;
+
+    if (policy.used >= policy.limit) {
+      if (master) {
+        noticeEl.className = "date-policy-box warn";
+        noticeEl.innerHTML = `⚠️ <b>KUOTA PENUH (${policy.used}/${policy.limit} jadwal).</b> ${sourceLabel}. Admin biasa terkunci, tetapi Master Admin tetap bisa menambah jika perlu.`;
+        saveBtn.disabled = false;
+      } else {
+        noticeEl.className = "date-policy-box blocked";
+        noticeEl.innerHTML = `⛔ <b>KUOTA PENUH (${policy.used}/${policy.limit} jadwal).</b> ${sourceLabel}. Tidak dapat menambah undangan lagi di tanggal ini.`;
+        saveBtn.disabled = true;
+      }
+      return;
+    } else {
+      noticeEl.className = "date-policy-box ok";
+      noticeEl.innerHTML = `✅ <b>Slot Tersedia: ${policy.used}/${policy.limit} terisi (Sisa ${policy.remaining} slot).</b> ${sourceLabel}.`;
+      saveBtn.disabled = false;
+      return;
+    }
+  }
+
+  noticeEl.className = "date-policy-box info";
+  noticeEl.innerHTML = `ℹ️ Tidak ada batas kuota di tanggal ini (Saat ini ${policy.used} jadwal aktif).`;
+  saveBtn.disabled = false;
+}
+
+// SANITASI & EKSTRAK DATA SERVER
 function sanitizeAndDeduplicate(rawList) {
   if (!Array.isArray(rawList)) return [];
   const seenIds = new Set();
@@ -459,7 +706,12 @@ function sanitizeAndDeduplicate(rawList) {
 
   rawList.forEach((item, idx) => {
     if (!item || !item.host) return;
-    if (Number(item.id) === SYSTEM_USERS_RECORD_ID || item.host === SYSTEM_USERS_HOST_KEY) {
+    if (
+      Number(item.id) === SYSTEM_USERS_RECORD_ID ||
+      item.host === SYSTEM_USERS_HOST_KEY ||
+      Number(item.id) === SYSTEM_SETTINGS_RECORD_ID ||
+      item.host === SYSTEM_SETTINGS_HOST_KEY
+    ) {
       return;
     }
 
@@ -468,9 +720,7 @@ function sanitizeAndDeduplicate(rawList) {
     const normTime = getSafeTime(item.time);
     const signature = `${String(item.host).trim().toLowerCase()}|${normDate}|${normTime}|${String(item.notes || "").trim().toLowerCase()}`;
 
-    if (seenSignatures.has(signature)) {
-      return;
-    }
+    if (seenSignatures.has(signature)) return;
     seenSignatures.add(signature);
 
     let itemId = Number(item.id);
@@ -510,14 +760,37 @@ function extractUsersFromServerData(rawList) {
         return;
       }
     } catch (e) {
-      console.warn("Gagal parse akun dari server, menggunakan cadangan lokal.");
+      console.warn("Gagal parse akun dari server.");
     }
   }
   const cached = JSON.parse(localStorage.getItem("pixi_vip_users_backup"));
-  if (Array.isArray(cached) && cached.length > 0) {
-    userAccounts = cached;
-  } else {
-    userAccounts = [MASTER_DEFAULT];
+  userAccounts = (Array.isArray(cached) && cached.length > 0) ? cached : [MASTER_DEFAULT];
+}
+
+function extractSettingsFromServerData(rawList) {
+  if (!Array.isArray(rawList)) return;
+  const setRow = rawList.find(item => Number(item.id) === SYSTEM_SETTINGS_RECORD_ID || item.host === SYSTEM_SETTINGS_HOST_KEY);
+  if (setRow && setRow.notes) {
+    try {
+      const parsed = JSON.parse(setRow.notes);
+      if (parsed && typeof parsed === "object") {
+        scheduleSettings = {
+          monthlyDefaults: parsed.monthlyDefaults || {},
+          dateOverrides: parsed.dateOverrides || {}
+        };
+        localStorage.setItem("pixi_vip_settings_backup", JSON.stringify(scheduleSettings));
+        return;
+      }
+    } catch (e) {
+      console.warn("Gagal parse pengaturan jadwal dari server.");
+    }
+  }
+  const cached = JSON.parse(localStorage.getItem("pixi_vip_settings_backup"));
+  if (cached && typeof cached === "object") {
+    scheduleSettings = {
+      monthlyDefaults: cached.monthlyDefaults || {},
+      dateOverrides: cached.dateOverrides || {}
+    };
   }
 }
 
@@ -547,7 +820,17 @@ function buildServerPayload() {
     notes: JSON.stringify(userAccounts)
   };
 
-  return [...cleanEvents, sysRecord];
+  const settingsRecord = {
+    id: SYSTEM_SETTINGS_RECORD_ID,
+    host: SYSTEM_SETTINGS_HOST_KEY,
+    date: "2000-01-02",
+    time: "00:00",
+    status: "system",
+    link: "",
+    notes: JSON.stringify(scheduleSettings)
+  };
+
+  return [...cleanEvents, sysRecord, settingsRecord];
 }
 
 function sortEventList() {
@@ -555,9 +838,7 @@ function sortEventList() {
     const da = getSafeDateObj(a.date)?.getTime() || 0;
     const db = getSafeDateObj(b.date)?.getTime() || 0;
     if (da === db) {
-      const ta = getSafeTime(a.time);
-      const tb = getSafeTime(b.time);
-      return ta.localeCompare(tb);
+      return getSafeTime(a.time).localeCompare(getSafeTime(b.time));
     }
     return da - db;
   });
@@ -575,6 +856,7 @@ async function fetchData() {
     const response = await fetch(API_URL);
     const data = await response.json();
     extractUsersFromServerData(data || []);
+    extractSettingsFromServerData(data || []);
     eventList = sanitizeAndDeduplicate(data || []);
     sortEventList();
 
@@ -668,6 +950,8 @@ function logoutAccount(forced = false) {
   currentUser = null;
   sessionStorage.removeItem("pixi_vip_active_user");
   closeForm();
+  closeUserModal();
+  closeRulesModal();
   updateAuthUI();
   renderEvents();
   if (forced) {
@@ -680,6 +964,7 @@ function logoutAccount(forced = false) {
 function updateAuthUI() {
   const controls = document.getElementById("adminControls");
   const btnManage = document.getElementById("btnManageUsers");
+  const btnRules = document.getElementById("btnManageRules");
   const accLabel = document.getElementById("activeAccountLabel");
   const roleBadge = document.getElementById("activeRoleBadge");
   const btnTopLogin = document.getElementById("btnTopLogin");
@@ -692,16 +977,165 @@ function updateAuthUI() {
       roleBadge.innerText = "👑 Master Admin";
       roleBadge.className = "role-tag role-master";
       btnManage.style.display = "inline-block";
+      btnRules.style.display = "inline-block";
     } else {
       roleBadge.innerText = "Anggota Pengurus";
       roleBadge.className = "role-tag role-member";
       btnManage.style.display = "none";
+      btnRules.style.display = "none";
     }
   } else {
     controls.style.display = "none";
     btnManage.style.display = "none";
+    btnRules.style.display = "none";
     if (btnTopLogin) btnTopLogin.style.display = "inline-flex";
   }
+}
+
+// KELOLA PENGATURAN TANGGAL MERAH & KUOTA (KHUSUS MASTER ADMIN)
+function openRulesModal() {
+  if (!isMasterAdmin(currentUser)) return;
+  const currentMonth = document.getElementById("monthPicker").value;
+  if (currentMonth) {
+    document.getElementById("ruleMonthInput").value = currentMonth;
+    const existingLim = scheduleSettings.monthlyDefaults[currentMonth];
+    document.getElementById("ruleMonthLimitInput").value = (existingLim !== undefined) ? existingLim : 2;
+  }
+  document.getElementById("ruleDateNote").value = "";
+  toggleRuleDateLimitField();
+  renderRulesLists();
+  document.getElementById("rulesModal").classList.add("open");
+}
+
+function closeRulesModal() {
+  document.getElementById("rulesModal").classList.remove("open");
+}
+
+function toggleRuleDateLimitField() {
+  const type = document.getElementById("ruleDateType").value;
+  document.getElementById("ruleDateLimitWrap").style.display = (type === "limit") ? "block" : "none";
+}
+
+function renderRulesLists() {
+  // 1. Render daftar batas bulanan
+  const mContainer = document.getElementById("monthlyRulesList");
+  const mKeys = Object.keys(scheduleSettings.monthlyDefaults || {}).sort();
+  if (mKeys.length === 0) {
+    mContainer.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); padding:8px 0;">Belum ada batas bulanan yang diatur (semua bulan tanpa batas).</div>`;
+  } else {
+    mContainer.innerHTML = "";
+    mKeys.forEach(mk => {
+      const lim = Number(scheduleSettings.monthlyDefaults[mk]);
+      const row = document.createElement("div");
+      row.className = "member-row";
+      row.innerHTML = `
+        <div class="member-meta">
+          <div class="member-name">📅 ${escapeHTML(formatMonthIndo(mk))}</div>
+          <div class="member-pass">${lim > 0 ? `Maksimal <b>${lim} undangan / hari</b>` : '<b>Tanpa batas harian</b>'}</div>
+        </div>
+        <div class="member-actions">
+          <button class="btn-xs btn-xs-del" onclick="deleteMonthlyLimit('${mk}')">🗑️ Hapus</button>
+        </div>
+      `;
+      mContainer.appendChild(row);
+    });
+  }
+
+  // 2. Render daftar tanggal merah & kuota khusus
+  const dContainer = document.getElementById("dateOverridesList");
+  const dKeys = Object.keys(scheduleSettings.dateOverrides || {}).sort();
+  if (dKeys.length === 0) {
+    dContainer.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); padding:8px 0;">Belum ada tanggal merah atau kuota khusus.</div>`;
+  } else {
+    dContainer.innerHTML = "";
+    dKeys.forEach(dk => {
+      const rule = scheduleSettings.dateOverrides[dk];
+      const isRed = rule.type === "red";
+      const row = document.createElement("div");
+      row.className = "member-row" + (isRed ? " red-row" : "");
+      const badge = isRed
+        ? `<span class="status-pill status-off">🔴 TANGGAL MERAH</span>`
+        : `<span class="status-pill status-active">🔢 KUOTA: ${Number(rule.limit)} / HARI</span>`;
+      const noteHtml = rule.note ? `<div class="member-pass">Catatan: ${escapeHTML(rule.note)}</div>` : "";
+      row.innerHTML = `
+        <div class="member-meta">
+          <div class="member-name">${escapeHTML(formatDateIndo(dk))} ${badge}</div>
+          ${noteHtml}
+        </div>
+        <div class="member-actions">
+          <button class="btn-xs btn-xs-del" onclick="deleteDateOverride('${dk}')">🗑️ Hapus</button>
+        </div>
+      `;
+      dContainer.appendChild(row);
+    });
+  }
+}
+
+async function handleSaveMonthlyLimit(e) {
+  e.preventDefault();
+  if (!isMasterAdmin(currentUser)) return;
+  const monthKey = document.getElementById("ruleMonthInput").value;
+  const limitVal = parseInt(document.getElementById("ruleMonthLimitInput").value, 10);
+  if (!monthKey || isNaN(limitVal) || limitVal < 0) return;
+
+  if (limitVal === 0) {
+    delete scheduleSettings.monthlyDefaults[monthKey];
+  } else {
+    scheduleSettings.monthlyDefaults[monthKey] = limitVal;
+  }
+
+  localStorage.setItem("pixi_vip_settings_backup", JSON.stringify(scheduleSettings));
+  renderRulesLists();
+  renderEvents();
+  checkSelectedDatePolicy();
+  await syncToServer(`✅ Batas bulan ${formatMonthIndo(monthKey)} disimpan!`);
+}
+
+async function deleteMonthlyLimit(monthKey) {
+  if (!isMasterAdmin(currentUser)) return;
+  delete scheduleSettings.monthlyDefaults[monthKey];
+  localStorage.setItem("pixi_vip_settings_backup", JSON.stringify(scheduleSettings));
+  renderRulesLists();
+  renderEvents();
+  checkSelectedDatePolicy();
+  await syncToServer(`🗑️ Batas bulan ${formatMonthIndo(monthKey)} dihapus!`);
+}
+
+async function handleSaveDateOverride(e) {
+  e.preventDefault();
+  if (!isMasterAdmin(currentUser)) return;
+  const dateKey = document.getElementById("ruleDateInput").value;
+  const type = document.getElementById("ruleDateType").value;
+  const limitVal = parseInt(document.getElementById("ruleDateLimitInput").value, 10);
+  const note = document.getElementById("ruleDateNote").value.trim();
+
+  if (!dateKey) return;
+  if (type === "limit" && (isNaN(limitVal) || limitVal < 1)) {
+    return alert("Masukkan angka kuota minimal 1!");
+  }
+
+  scheduleSettings.dateOverrides[dateKey] = (type === "red")
+    ? { type: "red", note }
+    : { type: "limit", limit: limitVal, note };
+
+  localStorage.setItem("pixi_vip_settings_backup", JSON.stringify(scheduleSettings));
+  document.getElementById("ruleDateNote").value = "";
+  renderRulesLists();
+  renderEvents();
+  checkSelectedDatePolicy();
+  await syncToServer(type === "red"
+    ? `🔴 ${formatDateIndo(dateKey)} ditandai Tanggal Merah!`
+    : `🔢 Kuota ${formatDateIndo(dateKey)} diatur jadi ${limitVal}/hari!`);
+}
+
+async function deleteDateOverride(dateKey) {
+  if (!isMasterAdmin(currentUser)) return;
+  delete scheduleSettings.dateOverrides[dateKey];
+  localStorage.setItem("pixi_vip_settings_backup", JSON.stringify(scheduleSettings));
+  renderRulesLists();
+  renderEvents();
+  checkSelectedDatePolicy();
+  await syncToServer(`🗑️ Pengaturan ${formatDateIndo(dateKey)} dihapus!`);
 }
 
 // KELOLA AKUN ANGGOTA (KHUSUS MASTER ADMIN LAW)
@@ -824,13 +1258,11 @@ async function deleteMemberAccount(userId) {
   await syncToServer(`🗑️ Akun "${target.name}" berhasil dihapus dari Spreadsheet!`);
 }
 
-// ATURAN HAK AKSES ITEM AGENDA (MASTER ADMIN VS ANGGOTA)
+// ATURAN HAK AKSES ITEM AGENDA
 function canModifyAgenda(ev, actionType) {
   if (!currentUser) return false;
   if (isMasterAdmin(currentUser)) return true;
-
   if (actionType === "edit") return false;
-
   if (actionType === "delete") {
     return isSameName(getEventAuthor(ev), currentUser.name);
   }
@@ -849,6 +1281,7 @@ function openAddForm() {
   document.getElementById("inputMapLink").value = "";
   document.getElementById("inputDcLink").value = "";
   document.getElementById("inputNotes").value = "";
+  checkSelectedDatePolicy();
   document.getElementById("addForm").classList.add("active");
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -869,15 +1302,7 @@ function openEditForm(id) {
   document.getElementById("formAuthorPreview").innerText = getEventAuthor(ev) + createdInfo;
   document.getElementById("editId").value = ev.id;
 
-  let editDate = "";
-  const d = getSafeDateObj(ev.date);
-  if(d) {
-    let yyyy = d.getFullYear();
-    let mm = String(d.getMonth() + 1).padStart(2, '0');
-    let dd = String(d.getDate()).padStart(2, '0');
-    editDate = `${yyyy}-${mm}-${dd}`;
-  }
-
+  const editDate = getDateKey(ev.date);
   let currentStatus = ev.status;
   if (!["onschedule", "done", "cancel", "reschedule"].includes(currentStatus)) {
     currentStatus = "onschedule";
@@ -892,6 +1317,7 @@ function openEditForm(id) {
   document.getElementById("inputMapLink").value = mapLink;
   document.getElementById("inputDcLink").value = dcLink;
   document.getElementById("inputNotes").value = ev.notes;
+  checkSelectedDatePolicy();
   document.getElementById("addForm").classList.add("active");
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -900,7 +1326,7 @@ function closeForm() {
   document.getElementById("addForm").classList.remove("active");
 }
 
-// SIMPAN 1x KLIK LANGSUNG KE SPREADSHEET
+// SIMPAN 1x KLIK LANGSUNG KE SPREADSHEET + VALIDASI TANGGAL MERAH & KUOTA
 async function saveEventLocally() {
   if (!currentUser) return;
   const editId = document.getElementById("editId").value;
@@ -917,12 +1343,36 @@ async function saveEventLocally() {
     alert("Nama Tuan Rumah wajib diisi!");
     return;
   }
+  if(!date) {
+    alert("Tanggal Acara wajib dipilih!");
+    return;
+  }
 
   if (editId) {
     const existing = eventList.find(e => String(e.id) === String(editId));
     if (!existing || !canModifyAgenda(existing, "edit")) {
       alert("⛔ Anda tidak memiliki izin untuk mengedit agenda ini!");
       return;
+    }
+  }
+
+  // Validasi Tanggal Merah & Kuota Harian (kecuali jika status CANCEL)
+  if (status !== "cancel") {
+    const policy = getDatePolicy(date, editId || null);
+    if (policy.isRed) {
+      if (!isMasterAdmin(currentUser)) {
+        alert(`🔴 Tanggal ${formatDateIndo(date)} adalah TANGGAL MERAH${policy.note ? ' (' + policy.note + ')' : ''}. Tidak dapat menginput jadwal di tanggal ini.`);
+        return;
+      } else {
+        if (!confirm(`⚠️ Tanggal ${formatDateIndo(date)} diset TANGGAL MERAH. Tetap simpan sebagai Master Admin?`)) return;
+      }
+    } else if (policy.limit > 0 && policy.used >= policy.limit) {
+      if (!isMasterAdmin(currentUser)) {
+        alert(`⛔ Kuota tanggal ${formatDateIndo(date)} sudah penuh (${policy.used}/${policy.limit} jadwal).`);
+        return;
+      } else {
+        if (!confirm(`⚠️ Kuota tanggal ${formatDateIndo(date)} sudah penuh (${policy.used}/${policy.limit}). Tetap simpan sebagai Master Admin?`)) return;
+      }
     }
   }
 
@@ -935,7 +1385,7 @@ async function saveEventLocally() {
     const index = eventList.findIndex(e => String(e.id) === String(editId));
     if(index > -1) {
       const preservedAuthor = getEventAuthor(eventList[index]);
-      const preservedCreatedAt = getEventCreatedAt(eventList[index]); // Kunci waktu input pertama, jangan timpa dengan waktu edit
+      const preservedCreatedAt = getEventCreatedAt(eventList[index]);
       const link = packLinks(mapLink, dcLink, preservedAuthor, preservedCreatedAt);
       eventList[index] = {
         id: Number(editId),
@@ -978,7 +1428,6 @@ async function saveEventLocally() {
   saveBtn.innerText = originalBtnText;
 }
 
-// HAPUS 1x KLIK LANGSUNG UPDATE SPREADSHEET
 async function deleteEvent(id) {
   if (!currentUser) return;
   const targetIndex = eventList.findIndex(ev => String(ev.id) === String(id));
@@ -1005,12 +1454,8 @@ function toggleGroup(dateKey) {
 function copyAgendaByDate(e, dateKey, dateIndo) {
   e.stopPropagation();
   let evs = eventList.filter(ev => {
-    const d = getSafeDateObj(ev.date);
-    if(!d) return dateKey === "TBD";
-    let yyyy = d.getFullYear();
-    let mm = String(d.getMonth() + 1).padStart(2, '0');
-    let dd = String(d.getDate()).padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}` === dateKey;
+    const dk = getDateKey(ev.date);
+    return (dk || "TBD") === dateKey;
   });
 
   if(evs.length === 0) return;
@@ -1033,7 +1478,7 @@ function copyAgendaByDate(e, dateKey, dateIndo) {
 
   navigator.clipboard.writeText(text).then(() => {
     showToast("📋 Berhasil copy jadwal (Tanpa Link DC)!");
-  }).catch(err => {
+  }).catch(() => {
     const ta = document.createElement("textarea");
     ta.value = text;
     document.body.appendChild(ta);
@@ -1044,7 +1489,6 @@ function copyAgendaByDate(e, dateKey, dateIndo) {
   });
 }
 
-// Membuat elemen kartu event (dipakai baik untuk tampilan per tanggal maupun urutan input)
 function buildEventCardElement(ev, showEventDateBadge = false) {
   const safeTime = getSafeTime(ev.time);
   const card = document.createElement("div");
@@ -1151,10 +1595,7 @@ function renderEvents() {
   container.innerHTML = "";
 
   const now = new Date();
-  const todayYyyy = now.getFullYear();
-  const todayMm = String(now.getMonth() + 1).padStart(2, '0');
-  const todayDd = String(now.getDate()).padStart(2, '0');
-  const todayKey = `${todayYyyy}-${todayMm}-${todayDd}`;
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   const monthPicker = document.getElementById("monthPicker");
   const searchInput = document.getElementById("searchInput") ? document.getElementById("searchInput").value.toLowerCase().trim() : "";
@@ -1168,6 +1609,8 @@ function renderEvents() {
     targetYear = parseInt(parts[0], 10);
     targetMonth = parseInt(parts[1], 10) - 1;
   }
+
+  const activeMonthKey = `${targetYear}-${String(targetMonth + 1).padStart(2, '0')}`;
 
   let filteredList = eventList.filter(ev => {
     const d = getSafeDateObj(ev.date);
@@ -1197,19 +1640,46 @@ function renderEvents() {
   }
   container.appendChild(banner);
 
+  // RINGKASAN KEBIJAKAN BULAN INI (BATAS KUOTA & TANGGAL MERAH)
+  if (searchInput === "") {
+    const mLimit = scheduleSettings.monthlyDefaults ? Number(scheduleSettings.monthlyDefaults[activeMonthKey] || 0) : 0;
+    const monthOverrides = Object.keys(scheduleSettings.dateOverrides || {})
+      .filter(dk => dk.startsWith(activeMonthKey + "-"))
+      .sort();
+
+    if (mLimit > 0 || monthOverrides.length > 0) {
+      const policyBar = document.createElement("div");
+      policyBar.className = "policy-summary-bar";
+      let chipsHtml = "";
+
+      if (mLimit > 0) {
+        chipsHtml += `<span class="chip-policy chip-limit">📌 Batas Bulan Ini: Maks. ${mLimit} / hari</span>`;
+      }
+
+      monthOverrides.forEach(dk => {
+        const ov = scheduleSettings.dateOverrides[dk];
+        const dObj = getSafeDateObj(dk);
+        const shortLabel = dObj ? `${dObj.getDate()} ${shortMonths[dObj.getMonth()]}` : dk;
+        if (ov.type === "red") {
+          chipsHtml += `<span class="chip-policy chip-red">🔴 Tgl Merah: ${shortLabel}${ov.note ? ' (' + escapeHTML(ov.note) + ')' : ''}</span>`;
+        } else if (ov.type === "limit") {
+          chipsHtml += `<span class="chip-policy chip-custom">🔢 ${shortLabel}: Kuota ${ov.limit}/hari${ov.note ? ' (' + escapeHTML(ov.note) + ')' : ''}</span>`;
+        }
+      });
+
+      policyBar.innerHTML = `<div class="policy-chips">${chipsHtml}</div>`;
+      container.appendChild(policyBar);
+    }
+  }
+
   if(filteredList.length === 0) {
     const emptyDiv = document.createElement("div");
     emptyDiv.style = "text-align:center; padding:40px; color:#9ba1b0; font-size: 1.1rem;";
-    if (searchInput !== "") {
-      emptyDiv.innerHTML = "❌ Tidak ditemukan acara dengan kata kunci tersebut.";
-    } else {
-      emptyDiv.innerHTML = "Tidak ada undangan di bulan ini.";
-    }
+    emptyDiv.innerHTML = (searchInput !== "") ? "❌ Tidak ditemukan acara dengan kata kunci tersebut." : "Tidak ada undangan di bulan ini.";
     container.appendChild(emptyDiv);
     return;
   }
 
-  // MODE URUTKAN BERDASARKAN WAKTU INPUT (TERBARU / TERLAMA)
   if (sortMode === "newest" || sortMode === "oldest") {
     const sortedByInput = [...filteredList].sort((a, b) => {
       const ca = getEventCreatedAt(a) || 0;
@@ -1223,19 +1693,10 @@ function renderEvents() {
     return;
   }
 
-  // MODE DEFAULT: KELOMPOKKAN BERDASARKAN TANGGAL ACARA
   let groups = {};
   filteredList.forEach(ev => {
-    const d = getSafeDateObj(ev.date);
-    let dateKey = "TBD";
-    let dateIndo = "TBD";
-    if(d) {
-      let yyyy = d.getFullYear();
-      let mm = String(d.getMonth() + 1).padStart(2, '0');
-      let dd = String(d.getDate()).padStart(2, '0');
-      dateKey = `${yyyy}-${mm}-${dd}`;
-      dateIndo = formatDateIndo(ev.date);
-    }
+    const dateKey = getDateKey(ev.date) || "TBD";
+    const dateIndo = dateKey !== "TBD" ? formatDateIndo(ev.date) : "TBD";
     if(!groups[dateKey]) groups[dateKey] = { dateIndo: dateIndo, events: [], isToday: dateKey === todayKey, forceExpand: searchInput !== "" };
     groups[dateKey].events.push(ev);
   });
@@ -1255,27 +1716,32 @@ function renderEvents() {
   });
 
   groupArray.forEach(group => {
+    const policy = getDatePolicy(group.key);
     const groupDiv = document.createElement("div");
     groupDiv.className = "date-group";
     groupDiv.id = "group-" + group.key;
 
-    if(group.isToday || group.forceExpand) {
-      groupDiv.classList.add("expanded");
-    }
-    if(group.isToday) {
-      groupDiv.classList.add("today");
-    }
+    if(group.isToday || group.forceExpand) groupDiv.classList.add("expanded");
+    if(group.isToday) groupDiv.classList.add("today");
+    if(policy.isRed) groupDiv.classList.add("red-date");
 
     const headerDiv = document.createElement("div");
     headerDiv.className = "date-group-header";
     headerDiv.onclick = function() { toggleGroup(group.key); };
 
-    let titleHtml = `<h3>📅 ${group.dateIndo}`;
-    if(group.isToday) titleHtml += ` <span style="font-size:0.75rem; background:var(--accent-green); color:white; padding:2px 8px; border-radius:12px; margin-left:8px;">HARI INI</span>`;
-    titleHtml += `</h3>`;
+    let extraBadges = "";
+    if(group.isToday) {
+      extraBadges += ` <span style="font-size:0.72rem; background:var(--accent-green); color:white; padding:2px 8px; border-radius:12px;">HARI INI</span>`;
+    }
+    if (policy.isRed) {
+      extraBadges += ` <span class="quota-badge quota-red">🔴 TGL MERAH</span>`;
+    } else if (policy.limit > 0) {
+      const isFull = policy.used >= policy.limit;
+      extraBadges += ` <span class="quota-badge ${isFull ? 'quota-full' : 'quota-open'}">${policy.used}/${policy.limit}${isFull ? ' PENUH' : ''}</span>`;
+    }
 
     headerDiv.innerHTML = `
-      ${titleHtml}
+      <h3>📅 ${group.dateIndo}${extraBadges}</h3>
       <div class="header-actions">
         <button class="copy-date-btn" onclick="copyAgendaByDate(event, '${group.key}', '${group.dateIndo}')">📋 Copy</button>
         <div class="expand-icon">▼</div>
