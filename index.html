@@ -424,12 +424,13 @@ const MASTER_DEFAULT = { id: "master_law", name: "Law (Master Admin)", pass: "Pi
 let eventList = [];
 let userAccounts = [MASTER_DEFAULT];
 let scheduleSettings = {
-  monthlyDefaults: {}, // { "YYYY-MM": 2 }
-  dateOverrides: {}    // { "YYYY-MM-DD": { type: "red" | "limit", limit: 3, note: "..." } }
+  monthlyDefaults: {},
+  dateOverrides: {}
 };
 
 let currentUser = JSON.parse(sessionStorage.getItem("pixi_vip_active_user")) || null;
 let isSyncing = false;
+let isDataLoaded = false; // PENGAMAN 1: Kunci semua aksi simpan sebelum data 100% termuat
 
 const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -446,6 +447,14 @@ function isSameName(a, b) {
 
 function generateUniqueId() {
   return Date.now() + Math.floor(Math.random() * 100000);
+}
+
+function ensureDataReady() {
+  if (!isDataLoaded) {
+    alert("⏳ Data dari Spreadsheet belum selesai dimuat. Tunggu sebentar atau klik tombol 🔄 Refresh terlebih dahulu.");
+    return false;
+  }
+  return true;
 }
 
 function parseLinks(rawLink) {
@@ -845,6 +854,8 @@ function sortEventList() {
 }
 
 async function fetchData() {
+  isDataLoaded = false;
+  document.getElementById("loading").innerText = "⏳ Memuat agenda dari server...";
   document.getElementById("loading").style.display = "block";
   const now = new Date();
   const monthPicker = document.getElementById("monthPicker");
@@ -855,10 +866,13 @@ async function fetchData() {
   try {
     const response = await fetch(API_URL);
     const data = await response.json();
-    extractUsersFromServerData(data || []);
-    extractSettingsFromServerData(data || []);
-    eventList = sanitizeAndDeduplicate(data || []);
+    if (!Array.isArray(data)) throw new Error("Format data server tidak valid.");
+
+    extractUsersFromServerData(data);
+    extractSettingsFromServerData(data);
+    eventList = sanitizeAndDeduplicate(data);
     sortEventList();
+    isDataLoaded = true;
 
     if (currentUser) {
       const latestMe = userAccounts.find(u => u.id === currentUser.id);
@@ -874,30 +888,60 @@ async function fetchData() {
     renderEvents();
     document.getElementById("loading").style.display = "none";
   } catch(err) {
-    document.getElementById("loading").innerText = "❌ Gagal memuat data agenda. Pastikan koneksi internet stabil.";
+    isDataLoaded = false;
+    document.getElementById("loading").innerText = "❌ Gagal memuat data agenda. Klik Refresh dan pastikan internet stabil.";
   }
 }
 
-async function syncToServer(customToastMsg) {
-  if(!currentUser || isSyncing) return false;
+// PENGAMAN 2: TARIK DATA TERBARU DULU, GABUNGKAN PERUBAHAN, BARU SIMPAN KE SPREADSHEET
+async function safeMutateAndSync(mutatorFn, customToastMsg) {
+  if (!currentUser || isSyncing) return false;
+  if (!ensureDataReady()) return false;
+
   isSyncing = true;
   try {
+    // 1. Tarik kondisi paling baru dari Spreadsheet agar tidak menimpa inputan admin lain
+    const getRes = await fetch(API_URL);
+    const latestRaw = await getRes.json();
+    if (!Array.isArray(latestRaw)) {
+      throw new Error("Gagal membaca data terbaru dari Spreadsheet.");
+    }
+
+    extractUsersFromServerData(latestRaw);
+    extractSettingsFromServerData(latestRaw);
+    eventList = sanitizeAndDeduplicate(latestRaw);
+
+    // 2. Jalankan perubahan di atas data terbaru
+    const proceed = mutatorFn();
+    if (proceed === false) {
+      sortEventList();
+      renderEvents();
+      return false;
+    }
+
+    eventList = sanitizeAndDeduplicate(eventList);
+    sortEventList();
+
+    // 3. Simpan hasil gabungan ke Spreadsheet
     const payload = buildServerPayload();
-    const response = await fetch(API_URL, {
+    const postRes = await fetch(API_URL, {
       method: "POST",
       body: JSON.stringify({ action: "syncData", data: payload })
     });
-    const result = await response.json();
-    if(result.status === "success") {
-      showToast(customToastMsg || "✅ Tersimpan otomatis ke Spreadsheet!");
-      await fetchData();
+    const result = await postRes.json();
+
+    if (result.status === "success") {
+      localStorage.setItem("pixi_vip_users_backup", JSON.stringify(userAccounts));
+      localStorage.setItem("pixi_vip_settings_backup", JSON.stringify(scheduleSettings));
+      renderEvents();
+      showToast(customToastMsg || "✅ Tersimpan aman ke Spreadsheet!");
       return true;
     } else {
       alert("Gagal menyimpan ke Spreadsheet!");
       return false;
     }
-  } catch(err) {
-    alert("Gagal terhubung ke Spreadsheet! Pastikan internet stabil.");
+  } catch (err) {
+    alert("❌ Koneksi bermasalah! Penyimpanan dibatalkan demi keamanan data. Silakan coba lagi.");
     return false;
   } finally {
     isSyncing = false;
@@ -994,7 +1038,7 @@ function updateAuthUI() {
 
 // KELOLA PENGATURAN TANGGAL MERAH & KUOTA (KHUSUS MASTER ADMIN)
 function openRulesModal() {
-  if (!isMasterAdmin(currentUser)) return;
+  if (!isMasterAdmin(currentUser) || !ensureDataReady()) return;
   const currentMonth = document.getElementById("monthPicker").value;
   if (currentMonth) {
     document.getElementById("ruleMonthInput").value = currentMonth;
@@ -1017,7 +1061,6 @@ function toggleRuleDateLimitField() {
 }
 
 function renderRulesLists() {
-  // 1. Render daftar batas bulanan
   const mContainer = document.getElementById("monthlyRulesList");
   const mKeys = Object.keys(scheduleSettings.monthlyDefaults || {}).sort();
   if (mKeys.length === 0) {
@@ -1041,7 +1084,6 @@ function renderRulesLists() {
     });
   }
 
-  // 2. Render daftar tanggal merah & kuota khusus
   const dContainer = document.getElementById("dateOverridesList");
   const dKeys = Object.keys(scheduleSettings.dateOverrides || {}).sort();
   if (dKeys.length === 0) {
@@ -1078,27 +1120,30 @@ async function handleSaveMonthlyLimit(e) {
   const limitVal = parseInt(document.getElementById("ruleMonthLimitInput").value, 10);
   if (!monthKey || isNaN(limitVal) || limitVal < 0) return;
 
-  if (limitVal === 0) {
-    delete scheduleSettings.monthlyDefaults[monthKey];
-  } else {
-    scheduleSettings.monthlyDefaults[monthKey] = limitVal;
-  }
+  const ok = await safeMutateAndSync(() => {
+    if (limitVal === 0) {
+      delete scheduleSettings.monthlyDefaults[monthKey];
+    } else {
+      scheduleSettings.monthlyDefaults[monthKey] = limitVal;
+    }
+  }, `✅ Batas bulan ${formatMonthIndo(monthKey)} disimpan!`);
 
-  localStorage.setItem("pixi_vip_settings_backup", JSON.stringify(scheduleSettings));
-  renderRulesLists();
-  renderEvents();
-  checkSelectedDatePolicy();
-  await syncToServer(`✅ Batas bulan ${formatMonthIndo(monthKey)} disimpan!`);
+  if (ok) {
+    renderRulesLists();
+    checkSelectedDatePolicy();
+  }
 }
 
 async function deleteMonthlyLimit(monthKey) {
   if (!isMasterAdmin(currentUser)) return;
-  delete scheduleSettings.monthlyDefaults[monthKey];
-  localStorage.setItem("pixi_vip_settings_backup", JSON.stringify(scheduleSettings));
-  renderRulesLists();
-  renderEvents();
-  checkSelectedDatePolicy();
-  await syncToServer(`🗑️ Batas bulan ${formatMonthIndo(monthKey)} dihapus!`);
+  const ok = await safeMutateAndSync(() => {
+    delete scheduleSettings.monthlyDefaults[monthKey];
+  }, `🗑️ Batas bulan ${formatMonthIndo(monthKey)} dihapus!`);
+
+  if (ok) {
+    renderRulesLists();
+    checkSelectedDatePolicy();
+  }
 }
 
 async function handleSaveDateOverride(e) {
@@ -1114,33 +1159,36 @@ async function handleSaveDateOverride(e) {
     return alert("Masukkan angka kuota minimal 1!");
   }
 
-  scheduleSettings.dateOverrides[dateKey] = (type === "red")
-    ? { type: "red", note }
-    : { type: "limit", limit: limitVal, note };
-
-  localStorage.setItem("pixi_vip_settings_backup", JSON.stringify(scheduleSettings));
-  document.getElementById("ruleDateNote").value = "";
-  renderRulesLists();
-  renderEvents();
-  checkSelectedDatePolicy();
-  await syncToServer(type === "red"
+  const ok = await safeMutateAndSync(() => {
+    scheduleSettings.dateOverrides[dateKey] = (type === "red")
+      ? { type: "red", note }
+      : { type: "limit", limit: limitVal, note };
+  }, type === "red"
     ? `🔴 ${formatDateIndo(dateKey)} ditandai Tanggal Merah!`
     : `🔢 Kuota ${formatDateIndo(dateKey)} diatur jadi ${limitVal}/hari!`);
+
+  if (ok) {
+    document.getElementById("ruleDateNote").value = "";
+    renderRulesLists();
+    checkSelectedDatePolicy();
+  }
 }
 
 async function deleteDateOverride(dateKey) {
   if (!isMasterAdmin(currentUser)) return;
-  delete scheduleSettings.dateOverrides[dateKey];
-  localStorage.setItem("pixi_vip_settings_backup", JSON.stringify(scheduleSettings));
-  renderRulesLists();
-  renderEvents();
-  checkSelectedDatePolicy();
-  await syncToServer(`🗑️ Pengaturan ${formatDateIndo(dateKey)} dihapus!`);
+  const ok = await safeMutateAndSync(() => {
+    delete scheduleSettings.dateOverrides[dateKey];
+  }, `🗑️ Pengaturan ${formatDateIndo(dateKey)} dihapus!`);
+
+  if (ok) {
+    renderRulesLists();
+    checkSelectedDatePolicy();
+  }
 }
 
 // KELOLA AKUN ANGGOTA (KHUSUS MASTER ADMIN LAW)
 function openUserModal() {
-  if (!isMasterAdmin(currentUser)) return;
+  if (!isMasterAdmin(currentUser) || !ensureDataReady()) return;
   renderMemberList();
   document.getElementById("userModal").classList.add("open");
 }
@@ -1191,28 +1239,31 @@ async function handleAddMember(e) {
 
   const name = document.getElementById("newMemberName").value.trim();
   const pass = document.getElementById("newMemberPass").value.trim();
-
   if (!name || !pass) return;
-  if (userAccounts.some(u => isSameName(u.name, name))) {
-    return alert("Nama anggota tersebut sudah terdaftar!");
-  }
-  if (userAccounts.some(u => String(u.pass) === pass)) {
-    return alert("Password/PIN tersebut sudah digunakan anggota lain! Gunakan password berbeda.");
-  }
 
-  userAccounts.push({
-    id: "usr_" + Date.now(),
-    name: name,
-    pass: pass,
-    role: "member",
-    active: true
-  });
+  const ok = await safeMutateAndSync(() => {
+    if (userAccounts.some(u => isSameName(u.name, name))) {
+      alert("Nama anggota tersebut sudah terdaftar!");
+      return false;
+    }
+    if (userAccounts.some(u => String(u.pass) === pass)) {
+      alert("Password/PIN tersebut sudah digunakan anggota lain! Gunakan password berbeda.");
+      return false;
+    }
+    userAccounts.push({
+      id: "usr_" + Date.now(),
+      name: name,
+      pass: pass,
+      role: "member",
+      active: true
+    });
+  }, `✅ Akun "${name}" berhasil ditambahkan & disimpan ke Spreadsheet!`);
 
-  localStorage.setItem("pixi_vip_users_backup", JSON.stringify(userAccounts));
-  document.getElementById("newMemberName").value = "";
-  document.getElementById("newMemberPass").value = "";
-  renderMemberList();
-  await syncToServer(`✅ Akun "${name}" berhasil ditambahkan & disimpan ke Spreadsheet!`);
+  if (ok) {
+    document.getElementById("newMemberName").value = "";
+    document.getElementById("newMemberPass").value = "";
+    renderMemberList();
+  }
 }
 
 async function changeMemberPassword(userId) {
@@ -1225,25 +1276,32 @@ async function changeMemberPassword(userId) {
   const trimmed = newPass.trim();
   if (!trimmed) return alert("Password tidak boleh kosong!");
 
-  if (userAccounts.some(u => u.id !== userId && String(u.pass) === trimmed)) {
-    return alert("Password tersebut sudah dipakai akun lain!");
-  }
+  const ok = await safeMutateAndSync(() => {
+    if (userAccounts.some(u => u.id !== userId && String(u.pass) === trimmed)) {
+      alert("Password tersebut sudah dipakai akun lain!");
+      return false;
+    }
+    const freshTarget = userAccounts.find(u => u.id === userId);
+    if (!freshTarget) return false;
+    freshTarget.pass = trimmed;
+  }, `🔑 Password "${target.name}" berhasil diperbarui di Spreadsheet!`);
 
-  target.pass = trimmed;
-  localStorage.setItem("pixi_vip_users_backup", JSON.stringify(userAccounts));
-  renderMemberList();
-  await syncToServer(`🔑 Password "${target.name}" berhasil diperbarui di Spreadsheet!`);
+  if (ok) renderMemberList();
 }
 
 async function toggleMemberActive(userId) {
   if (!isMasterAdmin(currentUser)) return;
   const target = userAccounts.find(u => u.id === userId);
   if (!target || target.role === "master") return;
+  const nextState = !target.active;
 
-  target.active = !target.active;
-  localStorage.setItem("pixi_vip_users_backup", JSON.stringify(userAccounts));
-  renderMemberList();
-  await syncToServer(target.active ? `✅ Akun "${target.name}" diaktifkan kembali!` : `⏸️ Akun "${target.name}" telah dinonaktifkan!`);
+  const ok = await safeMutateAndSync(() => {
+    const freshTarget = userAccounts.find(u => u.id === userId);
+    if (!freshTarget || freshTarget.role === "master") return false;
+    freshTarget.active = nextState;
+  }, nextState ? `✅ Akun "${target.name}" diaktifkan kembali!` : `⏸️ Akun "${target.name}" telah dinonaktifkan!`);
+
+  if (ok) renderMemberList();
 }
 
 async function deleteMemberAccount(userId) {
@@ -1252,10 +1310,11 @@ async function deleteMemberAccount(userId) {
   if (!target || target.role === "master") return;
 
   if (!confirm(`Hapus permanen akun anggota "${target.name}"?`)) return;
-  userAccounts = userAccounts.filter(u => u.id !== userId);
-  localStorage.setItem("pixi_vip_users_backup", JSON.stringify(userAccounts));
-  renderMemberList();
-  await syncToServer(`🗑️ Akun "${target.name}" berhasil dihapus dari Spreadsheet!`);
+  const ok = await safeMutateAndSync(() => {
+    userAccounts = userAccounts.filter(u => u.id !== userId);
+  }, `🗑️ Akun "${target.name}" berhasil dihapus dari Spreadsheet!`);
+
+  if (ok) renderMemberList();
 }
 
 // ATURAN HAK AKSES ITEM AGENDA
@@ -1270,7 +1329,7 @@ function canModifyAgenda(ev, actionType) {
 }
 
 function openAddForm() {
-  if (!currentUser) return;
+  if (!currentUser || !ensureDataReady()) return;
   document.getElementById("formTitle").innerText = "Catat Undangan Baru";
   document.getElementById("formAuthorPreview").innerText = currentUser.name;
   document.getElementById("editId").value = "";
@@ -1287,7 +1346,7 @@ function openAddForm() {
 }
 
 function openEditForm(id) {
-  if (!currentUser) return;
+  if (!currentUser || !ensureDataReady()) return;
   const ev = eventList.find(e => String(e.id) === String(id));
   if(!ev) return;
 
@@ -1326,9 +1385,9 @@ function closeForm() {
   document.getElementById("addForm").classList.remove("active");
 }
 
-// SIMPAN 1x KLIK LANGSUNG KE SPREADSHEET + VALIDASI TANGGAL MERAH & KUOTA
+// SIMPAN AMAN (TARIK DATA TERBARU + VALIDASI ULANG KUOTA + GABUNG)
 async function saveEventLocally() {
-  if (!currentUser) return;
+  if (!currentUser || !ensureDataReady()) return;
   const editId = document.getElementById("editId").value;
   const host = document.getElementById("inputHost").value.trim();
   const date = document.getElementById("inputDate").value;
@@ -1348,101 +1407,100 @@ async function saveEventLocally() {
     return;
   }
 
-  if (editId) {
-    const existing = eventList.find(e => String(e.id) === String(editId));
-    if (!existing || !canModifyAgenda(existing, "edit")) {
-      alert("⛔ Anda tidak memiliki izin untuk mengedit agenda ini!");
-      return;
-    }
-  }
-
-  // Validasi Tanggal Merah & Kuota Harian (kecuali jika status CANCEL)
-  if (status !== "cancel") {
-    const policy = getDatePolicy(date, editId || null);
-    if (policy.isRed) {
-      if (!isMasterAdmin(currentUser)) {
-        alert(`🔴 Tanggal ${formatDateIndo(date)} adalah TANGGAL MERAH${policy.note ? ' (' + policy.note + ')' : ''}. Tidak dapat menginput jadwal di tanggal ini.`);
-        return;
-      } else {
-        if (!confirm(`⚠️ Tanggal ${formatDateIndo(date)} diset TANGGAL MERAH. Tetap simpan sebagai Master Admin?`)) return;
-      }
-    } else if (policy.limit > 0 && policy.used >= policy.limit) {
-      if (!isMasterAdmin(currentUser)) {
-        alert(`⛔ Kuota tanggal ${formatDateIndo(date)} sudah penuh (${policy.used}/${policy.limit} jadwal).`);
-        return;
-      } else {
-        if (!confirm(`⚠️ Kuota tanggal ${formatDateIndo(date)} sudah penuh (${policy.used}/${policy.limit}). Tetap simpan sebagai Master Admin?`)) return;
-      }
-    }
-  }
-
   const saveBtn = document.getElementById("btnSaveLocally");
   const originalBtnText = saveBtn.innerText;
   saveBtn.disabled = true;
-  saveBtn.innerText = "⏳ Menyimpan ke Spreadsheet...";
+  saveBtn.innerText = "⏳ Mengecek & Menyimpan Aman...";
 
-  if(editId) {
-    const index = eventList.findIndex(e => String(e.id) === String(editId));
-    if(index > -1) {
-      const preservedAuthor = getEventAuthor(eventList[index]);
-      const preservedCreatedAt = getEventCreatedAt(eventList[index]);
-      const link = packLinks(mapLink, dcLink, preservedAuthor, preservedCreatedAt);
-      eventList[index] = {
-        id: Number(editId),
+  const ok = await safeMutateAndSync(() => {
+    if (editId) {
+      const existing = eventList.find(e => String(e.id) === String(editId));
+      if (!existing || !canModifyAgenda(existing, "edit")) {
+        alert("⛔ Anda tidak memiliki izin untuk mengedit agenda ini!");
+        return false;
+      }
+    }
+
+    // Validasi Tanggal Merah & Kuota Harian terhadap data terbaru dari server
+    if (status !== "cancel") {
+      const policy = getDatePolicy(date, editId || null);
+      if (policy.isRed) {
+        if (!isMasterAdmin(currentUser)) {
+          alert(`🔴 Tanggal ${formatDateIndo(date)} adalah TANGGAL MERAH${policy.note ? ' (' + policy.note + ')' : ''}. Tidak dapat menginput jadwal di tanggal ini.`);
+          return false;
+        } else {
+          if (!confirm(`⚠️ Tanggal ${formatDateIndo(date)} diset TANGGAL MERAH. Tetap simpan sebagai Master Admin?`)) return false;
+        }
+      } else if (policy.limit > 0 && policy.used >= policy.limit) {
+        if (!isMasterAdmin(currentUser)) {
+          alert(`⛔ Kuota tanggal ${formatDateIndo(date)} sudah penuh (${policy.used}/${policy.limit} jadwal).`);
+          return false;
+        } else {
+          if (!confirm(`⚠️ Kuota tanggal ${formatDateIndo(date)} sudah penuh (${policy.used}/${policy.limit}). Tetap simpan sebagai Master Admin?`)) return false;
+        }
+      }
+    }
+
+    if (editId) {
+      const index = eventList.findIndex(e => String(e.id) === String(editId));
+      if (index > -1) {
+        const preservedAuthor = getEventAuthor(eventList[index]);
+        const preservedCreatedAt = getEventCreatedAt(eventList[index]);
+        const link = packLinks(mapLink, dcLink, preservedAuthor, preservedCreatedAt);
+        eventList[index] = {
+          id: Number(editId),
+          host,
+          date,
+          time,
+          status,
+          link,
+          notes,
+          author: preservedAuthor,
+          createdAt: preservedCreatedAt
+        };
+      }
+    } else {
+      const nowTs = Date.now();
+      const newId = generateUniqueId();
+      const authorName = currentUser.name;
+      const link = packLinks(mapLink, dcLink, authorName, nowTs);
+      eventList.push({
+        id: newId,
         host,
         date,
         time,
         status,
         link,
         notes,
-        author: preservedAuthor,
-        createdAt: preservedCreatedAt
-      };
+        author: authorName,
+        createdAt: nowTs
+      });
     }
-  } else {
-    const nowTs = Date.now();
-    const newId = generateUniqueId();
-    const authorName = currentUser.name;
-    const link = packLinks(mapLink, dcLink, authorName, nowTs);
-    eventList.push({
-      id: newId,
-      host,
-      date,
-      time,
-      status,
-      link,
-      notes,
-      author: authorName,
-      createdAt: nowTs
-    });
-  }
-
-  eventList = sanitizeAndDeduplicate(eventList);
-  sortEventList();
-  renderEvents();
-  closeForm();
-
-  await syncToServer("✅ Undangan berhasil disimpan langsung ke Spreadsheet!");
+    return true;
+  }, "✅ Undangan berhasil disimpan aman ke Spreadsheet!");
 
   saveBtn.disabled = false;
   saveBtn.innerText = originalBtnText;
+  if (ok) closeForm();
 }
 
 async function deleteEvent(id) {
-  if (!currentUser) return;
-  const targetIndex = eventList.findIndex(ev => String(ev.id) === String(id));
-  if (targetIndex === -1) return;
+  if (!currentUser || !ensureDataReady()) return;
+  const targetEv = eventList.find(ev => String(ev.id) === String(id));
+  if (!targetEv) return;
 
-  const targetEv = eventList[targetIndex];
   if (!canModifyAgenda(targetEv, "delete")) {
     alert(`⛔ Akses Ditolak! Anda hanya bisa menghapus undangan yang Anda input sendiri.`);
     return;
   }
 
-  if(confirm(`Yakin ingin menghapus agenda "${targetEv.host}" dari Spreadsheet?`)) {
-    eventList.splice(targetIndex, 1);
-    renderEvents();
-    await syncToServer("🗑️ Agenda berhasil dihapus dari Spreadsheet!");
+  if (confirm(`Yakin ingin menghapus agenda "${targetEv.host}" dari Spreadsheet?`)) {
+    await safeMutateAndSync(() => {
+      const idx = eventList.findIndex(ev => String(ev.id) === String(id));
+      if (idx === -1) return false;
+      eventList.splice(idx, 1);
+      return true;
+    }, "🗑️ Agenda berhasil dihapus dari Spreadsheet!");
   }
 }
 
@@ -1640,7 +1698,7 @@ function renderEvents() {
   }
   container.appendChild(banner);
 
-  // RINGKASAN KEBIJAKAN BULAN INI (BATAS KUOTA & TANGGAL MERAH)
+  // RINGKASAN KEBIJAKAN BULAN INI
   if (searchInput === "") {
     const mLimit = scheduleSettings.monthlyDefaults ? Number(scheduleSettings.monthlyDefaults[activeMonthKey] || 0) : 0;
     const monthOverrides = Object.keys(scheduleSettings.dateOverrides || {})
