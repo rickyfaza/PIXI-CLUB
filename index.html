@@ -36,7 +36,8 @@
   .role-member { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
 
   .btn-toggle-form { background: var(--accent); color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3); transition: 0.2s;}
-  .btn-toggle-form:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn-toggle-form:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn-toggle-form:disabled { background: #94a3b8 !important; cursor: not-allowed; box-shadow: none; opacity: 0.85; transform: none; }
   .btn-manage-users { background: #fffbeb; color: var(--accent-gold); border: 1px solid #fde68a; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: none;}
   .btn-manage-users:hover { background: #fef3c7; }
   .btn-manage-rules { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.85rem; transition: 0.2s; display: none;}
@@ -63,7 +64,7 @@
 
   .form-actions { display: flex; gap: 12px; margin-top: 24px; }
   .btn-save { background: #10b981; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2); font-size: 1rem; transition: 0.2s; }
-  .btn-save:hover { background: #059669; }
+  .btn-save:hover:not(:disabled) { background: #059669; }
   .btn-save:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
   .btn-cancel { background: #f1f5f9; color: #475569; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s;}
   .btn-cancel:hover { background: #e2e8f0; }
@@ -151,10 +152,14 @@
   .btn-quick-num { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
   .btn-quick-num:hover { border-color: var(--accent); color: var(--accent); background: #eff6ff; }
 
+  .bulk-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; background: #f8fafc; border: 1px solid var(--card-border); padding: 8px 12px; border-radius: 10px; margin-bottom: 10px; }
+  .bulk-select-label { display: inline-flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 700; color: var(--text-main); cursor: pointer; user-select: none; }
+  .bulk-checkbox { width: 16px; height: 16px; accent-color: var(--accent-red); cursor: pointer; flex-shrink: 0; }
+
   .member-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--card-border); border-radius: 10px; margin-bottom: 8px; background: #f8fafc; flex-wrap: wrap; }
   .member-row.disabled { opacity: 0.6; background: #fef2f2; border-color: #fecaca; }
   .member-row.red-row { background: #fef2f2; border-color: #fecaca; }
-  .member-meta { flex: 1; min-width: 180px; }
+  .member-meta { flex: 1; min-width: 170px; }
   .member-name { font-weight: 800; font-size: 0.92rem; color: var(--text-main); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .member-pass { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
   .status-pill { font-size: 0.7rem; padding: 2px 7px; border-radius: 99px; font-weight: 800; }
@@ -163,12 +168,15 @@
 
   .member-actions { display: flex; gap: 6px; flex-wrap: wrap; }
   .btn-xs { padding: 6px 10px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid transparent; cursor: pointer; transition: 0.15s; }
+  .btn-xs:disabled { opacity: 0.55; cursor: not-allowed; }
   .btn-xs-pass { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
-  .btn-xs-pass:hover { background: #dbeafe; }
+  .btn-xs-pass:hover:not(:disabled) { background: #dbeafe; }
   .btn-xs-toggle { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-  .btn-xs-toggle:hover { background: #fef3c7; }
+  .btn-xs-toggle:hover:not(:disabled) { background: #fef3c7; }
   .btn-xs-del { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
-  .btn-xs-del:hover { background: #fee2e2; }
+  .btn-xs-del:hover:not(:disabled) { background: #fee2e2; }
+  .btn-xs-del-solid { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+  .btn-xs-del-solid:hover:not(:disabled) { background: #b91c1c; }
 
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background-color: var(--accent-green); color: #fff; padding: 12px 28px; border-radius: 9999px; font-size: 0.95rem; font-weight: 700; transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0; z-index: 9999; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); text-align: center; }
   .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
@@ -324,7 +332,7 @@
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <input type="text" id="newMemberName" class="form-control" placeholder="Nama Anggota (Cth: Kak Rere)" required style="flex: 1; min-width: 160px; padding: 9px 12px;">
         <input type="text" id="newMemberPass" class="form-control" placeholder="Password / PIN Login" required style="flex: 1; min-width: 140px; padding: 9px 12px;">
-        <button type="submit" class="btn-toggle-form" style="padding: 9px 16px;">+ Tambah</button>
+        <button type="submit" id="btnAddMember" class="btn-toggle-form" style="padding: 9px 16px;">+ Tambah</button>
       </div>
     </form>
 
@@ -341,7 +349,7 @@
       <button class="btn-close-modal" onclick="closeRulesModal()">✕</button>
     </div>
     <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;">
-      Hanya <b>Master Admin</b> yang dapat mengatur batas input per bulan, tanggal merah, maupun kuota khusus per tanggal. Agenda berstatus <b>CANCEL</b> tidak memotong kuota harian.
+      Hanya <b>Master Admin</b> yang dapat mengatur batas input per bulan, tanggal merah, maupun kuota khusus per tanggal. Pengaturan bulan yang sudah berlalu otomatis dibersihkan.
     </p>
 
     <!-- 1. BATAS DEFAULT PER BULAN -->
@@ -356,7 +364,7 @@
           <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Maks. Input / Hari</label>
           <input type="number" id="ruleMonthLimitInput" class="form-control" min="0" max="50" value="2" required style="padding: 9px 10px;">
         </div>
-        <button type="submit" class="btn-toggle-form" style="padding: 10px 14px;">💾 Simpan</button>
+        <button type="submit" id="btnSaveMonthRule" class="btn-toggle-form" style="padding: 10px 14px;">💾 Simpan</button>
       </div>
       <div class="quick-num-btns">
         <span style="font-size:0.74rem; color:var(--text-muted); align-self:center;">Pilih cepat:</span>
@@ -367,13 +375,13 @@
       </div>
     </form>
 
-    <!-- 2. PENGATURAN KHUSUS PER TANGGAL (TANGGAL MERAH / KUOTA 2 ATAU 3) -->
+    <!-- 2. PENGATURAN KHUSUS PER TANGGAL (BISA BANYAK TANGGAL SEKALIGUS) -->
     <form onsubmit="handleSaveDateOverride(event)" class="rule-section">
-      <div class="rule-section-title" style="color: #b91c1c;">🔴 2. Atur Tanggal Merah atau Kuota Khusus Tanggal</div>
+      <div class="rule-section-title" style="color: #b91c1c;">🔴 2. Atur Tanggal Merah atau Kuota Khusus (Bisa Banyak Tanggal)</div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
         <div style="flex: 1; min-width: 145px;">
-          <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Pilih Tanggal</label>
-          <input type="date" id="ruleDateInput" class="form-control" required style="padding: 9px 10px;">
+          <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Pilih Bulan</label>
+          <input type="month" id="ruleOverrideMonthInput" class="form-control" required style="padding: 9px 10px;">
         </div>
         <div style="flex: 1.3; min-width: 170px;">
           <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Jenis Pengaturan</label>
@@ -384,8 +392,15 @@
         </div>
       </div>
 
+      <div style="margin-bottom: 10px;">
+        <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">
+          Masukkan Tanggal (pisahkan koma, bisa pakai rentang)
+        </label>
+        <input type="text" id="ruleDatesInput" class="form-control" placeholder="Cth: 1, 3, 4, 7  atau  10-12, 25" required style="padding: 9px 12px;">
+      </div>
+
       <div id="ruleDateLimitWrap" style="display: none; margin-bottom: 10px;">
-        <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Kuota Khusus untuk Tanggal Ini</label>
+        <label style="font-size:0.78rem; font-weight:700; display:block; margin-bottom:4px;">Kuota Khusus untuk Tanggal-Tanggal Ini</label>
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
           <input type="number" id="ruleDateLimitInput" class="form-control" min="1" max="50" value="3" style="width: 110px; padding: 8px 10px;">
           <button type="button" class="btn-quick-num" onclick="document.getElementById('ruleDateLimitInput').value=1">1 slot</button>
@@ -397,7 +412,7 @@
 
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
         <input type="text" id="ruleDateNote" class="form-control" placeholder="Keterangan opsional (Cth: Libur Nasional / Weekend)" style="flex: 1; min-width: 180px; padding: 9px 12px;">
-        <button type="submit" class="btn-toggle-form" style="padding: 9px 16px; background: #dc2626;">💾 Simpan Tanggal</button>
+        <button type="submit" id="btnSaveDateRule" class="btn-toggle-form" style="padding: 9px 16px; background: #dc2626;">💾 Simpan Tanggal</button>
       </div>
     </form>
 
@@ -406,6 +421,16 @@
     <div id="monthlyRulesList" style="margin-bottom: 16px;"></div>
 
     <div style="font-weight: 800; font-size: 0.85rem; margin-bottom: 8px; color: var(--text-main);">📌 Daftar Tanggal Merah & Kuota Khusus</div>
+    <div id="dateOverridesBulkBar" class="bulk-toolbar" style="display:none;">
+      <label class="bulk-select-label">
+        <input type="checkbox" id="selectAllOverridesChk" class="bulk-checkbox" onchange="toggleSelectAllOverrides(this.checked)">
+        <span>Pilih Semua</span>
+      </label>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" id="btnDeleteSelectedOverrides" class="btn-xs btn-xs-del-solid" onclick="deleteSelectedOverrides(this)" disabled>🗑️ Hapus Terpilih (0)</button>
+        <button type="button" id="btnDeleteAllOverrides" class="btn-xs btn-xs-del" onclick="deleteAllOverrides(this)">🧹 Hapus Semua</button>
+      </div>
+    </div>
     <div id="dateOverridesList"></div>
   </div>
 </div>
@@ -413,7 +438,6 @@
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbzA9kN0DW1fm6P5ClhC_xe3HQrdgE9gTIplzeuOOJKzpt94A2rMz4rGVbbNLxPg-Cp1uA/exec";
 
-// Baris sistem khusus di dalam Spreadsheet agar tidak mengganggu data agenda
 const SYSTEM_USERS_RECORD_ID = 999999999001;
 const SYSTEM_USERS_HOST_KEY = "__PIXI_VIP_SYSTEM_USERS__";
 const SYSTEM_SETTINGS_RECORD_ID = 999999999002;
@@ -430,7 +454,7 @@ let scheduleSettings = {
 
 let currentUser = JSON.parse(sessionStorage.getItem("pixi_vip_active_user")) || null;
 let isSyncing = false;
-let isDataLoaded = false; // PENGAMAN 1: Kunci semua aksi simpan sebelum data 100% termuat
+let isDataLoaded = false;
 
 const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -449,12 +473,99 @@ function generateUniqueId() {
   return Date.now() + Math.floor(Math.random() * 100000);
 }
 
+function getCurrentMonthKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+// Hapus otomatis pengaturan bulan yang sudah berlalu (di bawah bulan berjalan)
+function prunePastMonthsFromSettings() {
+  const curMonth = getCurrentMonthKey();
+  let removedCount = 0;
+
+  if (scheduleSettings.monthlyDefaults) {
+    Object.keys(scheduleSettings.monthlyDefaults).forEach(mk => {
+      if (mk < curMonth) {
+        delete scheduleSettings.monthlyDefaults[mk];
+        removedCount++;
+      }
+    });
+  }
+
+  if (scheduleSettings.dateOverrides) {
+    Object.keys(scheduleSettings.dateOverrides).forEach(dk => {
+      if (dk.substring(0, 7) < curMonth) {
+        delete scheduleSettings.dateOverrides[dk];
+        removedCount++;
+      }
+    });
+  }
+
+  return removedCount;
+}
+
 function ensureDataReady() {
   if (!isDataLoaded) {
     alert("⏳ Data dari Spreadsheet belum selesai dimuat. Tunggu sebentar atau klik tombol 🔄 Refresh terlebih dahulu.");
     return false;
   }
   return true;
+}
+
+function setBtnLoading(btn, isLoading, loadingText = "⏳ Menyimpan...") {
+  if (!btn) return;
+  if (isLoading) {
+    btn.dataset.origText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = loadingText;
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.origText) {
+      btn.innerText = btn.dataset.origText;
+    }
+  }
+}
+
+function parseMultiDates(monthKey, rawText) {
+  if (!monthKey || !monthKey.includes("-")) {
+    return { error: "Pilih bulan terlebih dahulu!" };
+  }
+  const [yyyyStr, mmStr] = monthKey.split("-");
+  const yyyy = parseInt(yyyyStr, 10);
+  const mm = parseInt(mmStr, 10);
+  const maxDay = new Date(yyyy, mm, 0).getDate();
+
+  const tokens = String(rawText || "").split(/[\s,;]+/).filter(Boolean);
+  const daySet = new Set();
+
+  for (const token of tokens) {
+    if (token.includes("-")) {
+      const parts = token.split("-");
+      if (parts.length !== 2) {
+        return { error: `Format rentang "${token}" tidak valid. Gunakan format seperti 10-12.` };
+      }
+      const start = parseInt(parts[0], 10);
+      const end = parseInt(parts[1], 10);
+      if (isNaN(start) || isNaN(end) || start < 1 || end > maxDay || start > end) {
+        return { error: `Rentang tanggal "${token}" tidak valid (bulan ${formatMonthIndo(monthKey)} hanya 1–${maxDay}).` };
+      }
+      for (let d = start; d <= end; d++) daySet.add(d);
+    } else {
+      const d = parseInt(token, 10);
+      if (isNaN(d) || d < 1 || d > maxDay) {
+        return { error: `Tanggal "${token}" tidak valid (bulan ${formatMonthIndo(monthKey)} hanya 1–${maxDay}).` };
+      }
+      daySet.add(d);
+    }
+  }
+
+  if (daySet.size === 0) {
+    return { error: "Masukkan minimal 1 angka tanggal (contoh: 1, 3, 4, 7)." };
+  }
+
+  const sortedDays = Array.from(daySet).sort((a, b) => a - b);
+  const dateKeys = sortedDays.map(d => `${yyyyStr}-${mmStr}-${String(d).padStart(2, '0')}`);
+  return { dateKeys };
 }
 
 function parseLinks(rawLink) {
@@ -611,37 +722,16 @@ function getDatePolicy(dateKey, excludeEventId = null) {
   const used = countActiveEventsOnDate(dateKey, excludeEventId);
 
   if (override && override.type === "red") {
-    return {
-      isRed: true,
-      limit: 0,
-      used,
-      remaining: 0,
-      note: override.note || "",
-      source: "date_red"
-    };
+    return { isRed: true, limit: 0, used, remaining: 0, note: override.note || "", source: "date_red" };
   }
 
   if (override && override.type === "limit" && Number(override.limit) > 0) {
     const lim = Number(override.limit);
-    return {
-      isRed: false,
-      limit: lim,
-      used,
-      remaining: Math.max(0, lim - used),
-      note: override.note || "",
-      source: "date_custom"
-    };
+    return { isRed: false, limit: lim, used, remaining: Math.max(0, lim - used), note: override.note || "", source: "date_custom" };
   }
 
   if (monthlyLimit > 0) {
-    return {
-      isRed: false,
-      limit: monthlyLimit,
-      used,
-      remaining: Math.max(0, monthlyLimit - used),
-      note: "",
-      source: "monthly"
-    };
+    return { isRed: false, limit: monthlyLimit, used, remaining: Math.max(0, monthlyLimit - used), note: "", source: "monthly" };
   }
 
   return { isRed: false, limit: 0, used, remaining: Infinity, note: "", source: "none" };
@@ -787,6 +877,7 @@ function extractSettingsFromServerData(rawList) {
           monthlyDefaults: parsed.monthlyDefaults || {},
           dateOverrides: parsed.dateOverrides || {}
         };
+        prunePastMonthsFromSettings();
         localStorage.setItem("pixi_vip_settings_backup", JSON.stringify(scheduleSettings));
         return;
       }
@@ -800,10 +891,13 @@ function extractSettingsFromServerData(rawList) {
       monthlyDefaults: cached.monthlyDefaults || {},
       dateOverrides: cached.dateOverrides || {}
     };
+    prunePastMonthsFromSettings();
   }
 }
 
 function buildServerPayload() {
+  prunePastMonthsFromSettings();
+
   const cleanEvents = sanitizeAndDeduplicate(eventList).map(ev => {
     const parsed = parseLinks(ev.link);
     const authorName = ev.author || parsed.author || "Admin";
@@ -857,10 +951,9 @@ async function fetchData() {
   isDataLoaded = false;
   document.getElementById("loading").innerText = "⏳ Memuat agenda dari server...";
   document.getElementById("loading").style.display = "block";
-  const now = new Date();
   const monthPicker = document.getElementById("monthPicker");
   if(monthPicker && !monthPicker.value) {
-    monthPicker.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    monthPicker.value = getCurrentMonthKey();
   }
 
   try {
@@ -893,14 +986,12 @@ async function fetchData() {
   }
 }
 
-// PENGAMAN 2: TARIK DATA TERBARU DULU, GABUNGKAN PERUBAHAN, BARU SIMPAN KE SPREADSHEET
 async function safeMutateAndSync(mutatorFn, customToastMsg) {
   if (!currentUser || isSyncing) return false;
   if (!ensureDataReady()) return false;
 
   isSyncing = true;
   try {
-    // 1. Tarik kondisi paling baru dari Spreadsheet agar tidak menimpa inputan admin lain
     const getRes = await fetch(API_URL);
     const latestRaw = await getRes.json();
     if (!Array.isArray(latestRaw)) {
@@ -911,7 +1002,6 @@ async function safeMutateAndSync(mutatorFn, customToastMsg) {
     extractSettingsFromServerData(latestRaw);
     eventList = sanitizeAndDeduplicate(latestRaw);
 
-    // 2. Jalankan perubahan di atas data terbaru
     const proceed = mutatorFn();
     if (proceed === false) {
       sortEventList();
@@ -919,10 +1009,10 @@ async function safeMutateAndSync(mutatorFn, customToastMsg) {
       return false;
     }
 
+    prunePastMonthsFromSettings();
     eventList = sanitizeAndDeduplicate(eventList);
     sortEventList();
 
-    // 3. Simpan hasil gabungan ke Spreadsheet
     const payload = buildServerPayload();
     const postRes = await fetch(API_URL, {
       method: "POST",
@@ -1039,12 +1129,22 @@ function updateAuthUI() {
 // KELOLA PENGATURAN TANGGAL MERAH & KUOTA (KHUSUS MASTER ADMIN)
 function openRulesModal() {
   if (!isMasterAdmin(currentUser) || !ensureDataReady()) return;
-  const currentMonth = document.getElementById("monthPicker").value;
-  if (currentMonth) {
-    document.getElementById("ruleMonthInput").value = currentMonth;
-    const existingLim = scheduleSettings.monthlyDefaults[currentMonth];
-    document.getElementById("ruleMonthLimitInput").value = (existingLim !== undefined) ? existingLim : 2;
-  }
+  prunePastMonthsFromSettings();
+
+  const curMonth = getCurrentMonthKey();
+  const pickerMonth = document.getElementById("monthPicker").value;
+  const activeMonth = (pickerMonth && pickerMonth >= curMonth) ? pickerMonth : curMonth;
+
+  const ruleMonthInput = document.getElementById("ruleMonthInput");
+  const ruleOverrideMonthInput = document.getElementById("ruleOverrideMonthInput");
+  ruleMonthInput.min = curMonth;
+  ruleOverrideMonthInput.min = curMonth;
+  ruleMonthInput.value = activeMonth;
+  ruleOverrideMonthInput.value = activeMonth;
+
+  const existingLim = scheduleSettings.monthlyDefaults[activeMonth];
+  document.getElementById("ruleMonthLimitInput").value = (existingLim !== undefined) ? existingLim : 2;
+  document.getElementById("ruleDatesInput").value = "";
   document.getElementById("ruleDateNote").value = "";
   toggleRuleDateLimitField();
   renderRulesLists();
@@ -1060,7 +1160,31 @@ function toggleRuleDateLimitField() {
   document.getElementById("ruleDateLimitWrap").style.display = (type === "limit") ? "block" : "none";
 }
 
+function updateBulkSelectionUI() {
+  const checkboxes = Array.from(document.querySelectorAll(".override-chk"));
+  const checked = checkboxes.filter(c => c.checked);
+  const selectAllChk = document.getElementById("selectAllOverridesChk");
+  const btnDelSel = document.getElementById("btnDeleteSelectedOverrides");
+
+  if (selectAllChk) {
+    selectAllChk.checked = checkboxes.length > 0 && checked.length === checkboxes.length;
+  }
+  if (btnDelSel) {
+    btnDelSel.disabled = checked.length === 0;
+    btnDelSel.innerText = `🗑️ Hapus Terpilih (${checked.length})`;
+  }
+}
+
+function toggleSelectAllOverrides(isChecked) {
+  document.querySelectorAll(".override-chk").forEach(chk => {
+    chk.checked = isChecked;
+  });
+  updateBulkSelectionUI();
+}
+
 function renderRulesLists() {
+  prunePastMonthsFromSettings();
+
   const mContainer = document.getElementById("monthlyRulesList");
   const mKeys = Object.keys(scheduleSettings.monthlyDefaults || {}).sort();
   if (mKeys.length === 0) {
@@ -1077,7 +1201,7 @@ function renderRulesLists() {
           <div class="member-pass">${lim > 0 ? `Maksimal <b>${lim} undangan / hari</b>` : '<b>Tanpa batas harian</b>'}</div>
         </div>
         <div class="member-actions">
-          <button class="btn-xs btn-xs-del" onclick="deleteMonthlyLimit('${mk}')">🗑️ Hapus</button>
+          <button class="btn-xs btn-xs-del" onclick="deleteMonthlyLimit('${mk}', this)">🗑️ Hapus</button>
         </div>
       `;
       mContainer.appendChild(row);
@@ -1085,10 +1209,14 @@ function renderRulesLists() {
   }
 
   const dContainer = document.getElementById("dateOverridesList");
+  const bulkBar = document.getElementById("dateOverridesBulkBar");
   const dKeys = Object.keys(scheduleSettings.dateOverrides || {}).sort();
+
   if (dKeys.length === 0) {
+    if (bulkBar) bulkBar.style.display = "none";
     dContainer.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); padding:8px 0;">Belum ada tanggal merah atau kuota khusus.</div>`;
   } else {
+    if (bulkBar) bulkBar.style.display = "flex";
     dContainer.innerHTML = "";
     dKeys.forEach(dk => {
       const rule = scheduleSettings.dateOverrides[dk];
@@ -1100,25 +1228,34 @@ function renderRulesLists() {
         : `<span class="status-pill status-active">🔢 KUOTA: ${Number(rule.limit)} / HARI</span>`;
       const noteHtml = rule.note ? `<div class="member-pass">Catatan: ${escapeHTML(rule.note)}</div>` : "";
       row.innerHTML = `
+        <input type="checkbox" class="bulk-checkbox override-chk" value="${dk}" onchange="updateBulkSelectionUI()">
         <div class="member-meta">
           <div class="member-name">${escapeHTML(formatDateIndo(dk))} ${badge}</div>
           ${noteHtml}
         </div>
         <div class="member-actions">
-          <button class="btn-xs btn-xs-del" onclick="deleteDateOverride('${dk}')">🗑️ Hapus</button>
+          <button class="btn-xs btn-xs-del" onclick="deleteDateOverride('${dk}', this)">🗑️ Hapus</button>
         </div>
       `;
       dContainer.appendChild(row);
     });
+    updateBulkSelectionUI();
   }
 }
 
 async function handleSaveMonthlyLimit(e) {
   e.preventDefault();
-  if (!isMasterAdmin(currentUser)) return;
+  if (!isMasterAdmin(currentUser) || isSyncing) return;
   const monthKey = document.getElementById("ruleMonthInput").value;
   const limitVal = parseInt(document.getElementById("ruleMonthLimitInput").value, 10);
   if (!monthKey || isNaN(limitVal) || limitVal < 0) return;
+
+  if (monthKey < getCurrentMonthKey()) {
+    return alert("Bulan yang sudah berlalu tidak dapat diatur lagi.");
+  }
+
+  const btn = document.getElementById("btnSaveMonthRule");
+  setBtnLoading(btn, true, "⏳ Menyimpan...");
 
   const ok = await safeMutateAndSync(() => {
     if (limitVal === 0) {
@@ -1128,14 +1265,17 @@ async function handleSaveMonthlyLimit(e) {
     }
   }, `✅ Batas bulan ${formatMonthIndo(monthKey)} disimpan!`);
 
+  setBtnLoading(btn, false);
   if (ok) {
     renderRulesLists();
     checkSelectedDatePolicy();
   }
 }
 
-async function deleteMonthlyLimit(monthKey) {
-  if (!isMasterAdmin(currentUser)) return;
+async function deleteMonthlyLimit(monthKey, btnEl) {
+  if (!isMasterAdmin(currentUser) || isSyncing) return;
+  setBtnLoading(btnEl, true, "⏳ Menghapus...");
+
   const ok = await safeMutateAndSync(() => {
     delete scheduleSettings.monthlyDefaults[monthKey];
   }, `🗑️ Batas bulan ${formatMonthIndo(monthKey)} dihapus!`);
@@ -1143,43 +1283,108 @@ async function deleteMonthlyLimit(monthKey) {
   if (ok) {
     renderRulesLists();
     checkSelectedDatePolicy();
+  } else {
+    setBtnLoading(btnEl, false);
   }
 }
 
 async function handleSaveDateOverride(e) {
   e.preventDefault();
-  if (!isMasterAdmin(currentUser)) return;
-  const dateKey = document.getElementById("ruleDateInput").value;
+  if (!isMasterAdmin(currentUser) || isSyncing) return;
+
+  const monthKey = document.getElementById("ruleOverrideMonthInput").value;
+  const rawDates = document.getElementById("ruleDatesInput").value.trim();
   const type = document.getElementById("ruleDateType").value;
   const limitVal = parseInt(document.getElementById("ruleDateLimitInput").value, 10);
   const note = document.getElementById("ruleDateNote").value.trim();
 
-  if (!dateKey) return;
+  if (monthKey < getCurrentMonthKey()) {
+    return alert("Bulan yang sudah berlalu tidak dapat diatur lagi.");
+  }
+
+  const parsed = parseMultiDates(monthKey, rawDates);
+  if (parsed.error) {
+    return alert(parsed.error);
+  }
   if (type === "limit" && (isNaN(limitVal) || limitVal < 1)) {
     return alert("Masukkan angka kuota minimal 1!");
   }
 
-  const ok = await safeMutateAndSync(() => {
-    scheduleSettings.dateOverrides[dateKey] = (type === "red")
-      ? { type: "red", note }
-      : { type: "limit", limit: limitVal, note };
-  }, type === "red"
-    ? `🔴 ${formatDateIndo(dateKey)} ditandai Tanggal Merah!`
-    : `🔢 Kuota ${formatDateIndo(dateKey)} diatur jadi ${limitVal}/hari!`);
+  const btn = document.getElementById("btnSaveDateRule");
+  setBtnLoading(btn, true, "⏳ Menyimpan...");
 
+  const count = parsed.dateKeys.length;
+  const toastMsg = type === "red"
+    ? `🔴 ${count} tanggal di ${formatMonthIndo(monthKey)} ditandai Tanggal Merah!`
+    : `🔢 Kuota ${count} tanggal di ${formatMonthIndo(monthKey)} diatur jadi ${limitVal}/hari!`;
+
+  const ok = await safeMutateAndSync(() => {
+    parsed.dateKeys.forEach(dateKey => {
+      scheduleSettings.dateOverrides[dateKey] = (type === "red")
+        ? { type: "red", note }
+        : { type: "limit", limit: limitVal, note };
+    });
+  }, toastMsg);
+
+  setBtnLoading(btn, false);
   if (ok) {
+    document.getElementById("ruleDatesInput").value = "";
     document.getElementById("ruleDateNote").value = "";
     renderRulesLists();
     checkSelectedDatePolicy();
   }
 }
 
-async function deleteDateOverride(dateKey) {
-  if (!isMasterAdmin(currentUser)) return;
+async function deleteDateOverride(dateKey, btnEl) {
+  if (!isMasterAdmin(currentUser) || isSyncing) return;
+  setBtnLoading(btnEl, true, "⏳ Menghapus...");
+
   const ok = await safeMutateAndSync(() => {
     delete scheduleSettings.dateOverrides[dateKey];
   }, `🗑️ Pengaturan ${formatDateIndo(dateKey)} dihapus!`);
 
+  if (ok) {
+    renderRulesLists();
+    checkSelectedDatePolicy();
+  } else {
+    setBtnLoading(btnEl, false);
+  }
+}
+
+async function deleteSelectedOverrides(btnEl) {
+  if (!isMasterAdmin(currentUser) || isSyncing) return;
+  const selectedKeys = Array.from(document.querySelectorAll(".override-chk:checked")).map(c => c.value);
+  if (selectedKeys.length === 0) return;
+
+  if (!confirm(`Hapus ${selectedKeys.length} pengaturan tanggal yang dipilih?`)) return;
+
+  setBtnLoading(btnEl, true, "⏳ Menghapus...");
+  const ok = await safeMutateAndSync(() => {
+    selectedKeys.forEach(dk => {
+      delete scheduleSettings.dateOverrides[dk];
+    });
+  }, `🗑️ ${selectedKeys.length} pengaturan tanggal berhasil dihapus!`);
+
+  setBtnLoading(btnEl, false);
+  if (ok) {
+    renderRulesLists();
+    checkSelectedDatePolicy();
+  }
+}
+
+async function deleteAllOverrides(btnEl) {
+  if (!isMasterAdmin(currentUser) || isSyncing) return;
+  const total = Object.keys(scheduleSettings.dateOverrides || {}).length;
+  if (total === 0) return;
+
+  if (!confirm(`Yakin ingin menghapus SEMUA (${total}) pengaturan tanggal merah & kuota khusus?`)) return;
+
+  setBtnLoading(btnEl, true, "⏳ Menghapus...");
+  const ok = await safeMutateAndSync(() => {
+    scheduleSettings.dateOverrides = {};
+  }, `🧹 Semua (${total}) pengaturan tanggal berhasil dihapus!`);
+
+  setBtnLoading(btnEl, false);
   if (ok) {
     renderRulesLists();
     checkSelectedDatePolicy();
@@ -1210,13 +1415,13 @@ function renderMemberList() {
       ? `<span class="status-pill status-active">🟢 AKTIF</span>`
       : `<span class="status-pill status-off">⛔ NONAKTIF</span>`;
 
-    let actionsHtml = `<button class="btn-xs btn-xs-pass" onclick="changeMemberPassword('${u.id}')">🔑 Ubah Password</button>`;
+    let actionsHtml = `<button class="btn-xs btn-xs-pass" onclick="changeMemberPassword('${u.id}', this)">🔑 Ubah Password</button>`;
     if (!isMaster) {
       actionsHtml += `
-        <button class="btn-xs btn-xs-toggle" onclick="toggleMemberActive('${u.id}')">
+        <button class="btn-xs btn-xs-toggle" onclick="toggleMemberActive('${u.id}', this)">
           ${u.active ? '⏸️ Nonaktifkan' : '✅ Aktifkan'}
         </button>
-        <button class="btn-xs btn-xs-del" onclick="deleteMemberAccount('${u.id}')">🗑️ Hapus</button>
+        <button class="btn-xs btn-xs-del" onclick="deleteMemberAccount('${u.id}', this)">🗑️ Hapus</button>
       `;
     } else {
       actionsHtml += `<span class="role-tag role-master">👑 Master Utama</span>`;
@@ -1235,11 +1440,14 @@ function renderMemberList() {
 
 async function handleAddMember(e) {
   e.preventDefault();
-  if (!isMasterAdmin(currentUser)) return;
+  if (!isMasterAdmin(currentUser) || isSyncing) return;
 
   const name = document.getElementById("newMemberName").value.trim();
   const pass = document.getElementById("newMemberPass").value.trim();
   if (!name || !pass) return;
+
+  const btn = document.getElementById("btnAddMember");
+  setBtnLoading(btn, true, "⏳ Menyimpan...");
 
   const ok = await safeMutateAndSync(() => {
     if (userAccounts.some(u => isSameName(u.name, name))) {
@@ -1259,6 +1467,7 @@ async function handleAddMember(e) {
     });
   }, `✅ Akun "${name}" berhasil ditambahkan & disimpan ke Spreadsheet!`);
 
+  setBtnLoading(btn, false);
   if (ok) {
     document.getElementById("newMemberName").value = "";
     document.getElementById("newMemberPass").value = "";
@@ -1266,8 +1475,8 @@ async function handleAddMember(e) {
   }
 }
 
-async function changeMemberPassword(userId) {
-  if (!isMasterAdmin(currentUser)) return;
+async function changeMemberPassword(userId, btnEl) {
+  if (!isMasterAdmin(currentUser) || isSyncing) return;
   const target = userAccounts.find(u => u.id === userId);
   if (!target) return;
 
@@ -1276,6 +1485,7 @@ async function changeMemberPassword(userId) {
   const trimmed = newPass.trim();
   if (!trimmed) return alert("Password tidak boleh kosong!");
 
+  setBtnLoading(btnEl, true, "⏳...");
   const ok = await safeMutateAndSync(() => {
     if (userAccounts.some(u => u.id !== userId && String(u.pass) === trimmed)) {
       alert("Password tersebut sudah dipakai akun lain!");
@@ -1287,14 +1497,16 @@ async function changeMemberPassword(userId) {
   }, `🔑 Password "${target.name}" berhasil diperbarui di Spreadsheet!`);
 
   if (ok) renderMemberList();
+  else setBtnLoading(btnEl, false);
 }
 
-async function toggleMemberActive(userId) {
-  if (!isMasterAdmin(currentUser)) return;
+async function toggleMemberActive(userId, btnEl) {
+  if (!isMasterAdmin(currentUser) || isSyncing) return;
   const target = userAccounts.find(u => u.id === userId);
   if (!target || target.role === "master") return;
   const nextState = !target.active;
 
+  setBtnLoading(btnEl, true, "⏳...");
   const ok = await safeMutateAndSync(() => {
     const freshTarget = userAccounts.find(u => u.id === userId);
     if (!freshTarget || freshTarget.role === "master") return false;
@@ -1302,19 +1514,22 @@ async function toggleMemberActive(userId) {
   }, nextState ? `✅ Akun "${target.name}" diaktifkan kembali!` : `⏸️ Akun "${target.name}" telah dinonaktifkan!`);
 
   if (ok) renderMemberList();
+  else setBtnLoading(btnEl, false);
 }
 
-async function deleteMemberAccount(userId) {
-  if (!isMasterAdmin(currentUser)) return;
+async function deleteMemberAccount(userId, btnEl) {
+  if (!isMasterAdmin(currentUser) || isSyncing) return;
   const target = userAccounts.find(u => u.id === userId);
   if (!target || target.role === "master") return;
 
   if (!confirm(`Hapus permanen akun anggota "${target.name}"?`)) return;
+  setBtnLoading(btnEl, true, "⏳...");
   const ok = await safeMutateAndSync(() => {
     userAccounts = userAccounts.filter(u => u.id !== userId);
   }, `🗑️ Akun "${target.name}" berhasil dihapus dari Spreadsheet!`);
 
   if (ok) renderMemberList();
+  else setBtnLoading(btnEl, false);
 }
 
 // ATURAN HAK AKSES ITEM AGENDA
@@ -1385,9 +1600,8 @@ function closeForm() {
   document.getElementById("addForm").classList.remove("active");
 }
 
-// SIMPAN AMAN (TARIK DATA TERBARU + VALIDASI ULANG KUOTA + GABUNG)
 async function saveEventLocally() {
-  if (!currentUser || !ensureDataReady()) return;
+  if (!currentUser || !ensureDataReady() || isSyncing) return;
   const editId = document.getElementById("editId").value;
   const host = document.getElementById("inputHost").value.trim();
   const date = document.getElementById("inputDate").value;
@@ -1408,9 +1622,7 @@ async function saveEventLocally() {
   }
 
   const saveBtn = document.getElementById("btnSaveLocally");
-  const originalBtnText = saveBtn.innerText;
-  saveBtn.disabled = true;
-  saveBtn.innerText = "⏳ Mengecek & Menyimpan Aman...";
+  setBtnLoading(saveBtn, true, "⏳ Mengecek & Menyimpan Aman...");
 
   const ok = await safeMutateAndSync(() => {
     if (editId) {
@@ -1421,7 +1633,6 @@ async function saveEventLocally() {
       }
     }
 
-    // Validasi Tanggal Merah & Kuota Harian terhadap data terbaru dari server
     if (status !== "cancel") {
       const policy = getDatePolicy(date, editId || null);
       if (policy.isRed) {
@@ -1479,13 +1690,12 @@ async function saveEventLocally() {
     return true;
   }, "✅ Undangan berhasil disimpan aman ke Spreadsheet!");
 
-  saveBtn.disabled = false;
-  saveBtn.innerText = originalBtnText;
+  setBtnLoading(saveBtn, false);
   if (ok) closeForm();
 }
 
 async function deleteEvent(id) {
-  if (!currentUser || !ensureDataReady()) return;
+  if (!currentUser || !ensureDataReady() || isSyncing) return;
   const targetEv = eventList.find(ev => String(ev.id) === String(id));
   if (!targetEv) return;
 
@@ -1698,7 +1908,6 @@ function renderEvents() {
   }
   container.appendChild(banner);
 
-  // RINGKASAN KEBIJAKAN BULAN INI
   if (searchInput === "") {
     const mLimit = scheduleSettings.monthlyDefaults ? Number(scheduleSettings.monthlyDefaults[activeMonthKey] || 0) : 0;
     const monthOverrides = Object.keys(scheduleSettings.dateOverrides || {})
